@@ -114,6 +114,10 @@ export default function Portfolio() {
                         src={project.image}
                         alt={project.title}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        onError={(e) => {
+                          e.target.onerror = null;
+                          e.target.src = '/assets/IDENTITAS_SEMESTER2.png';
+                        }}
                       />
                       {/* Year Badge inside Photo */}
                       <div className="absolute top-2.5 right-2.5 z-10 px-2 py-0.5 bg-black text-white text-[0.68rem] font-bold uppercase border border-white shadow-[2px_2px_0px_#000]">
@@ -283,6 +287,10 @@ export default function Portfolio() {
                     src={selectedProject.image}
                     alt={selectedProject.title}
                     className="w-full h-[260px] sm:h-[320px] object-cover border border-black/20"
+                    onError={(e) => {
+                      e.target.onerror = null;
+                      e.target.src = '/assets/IDENTITAS_SEMESTER2.png';
+                    }}
                   />
                   <div
                     className="mt-2 text-center text-slate-800 font-bold"

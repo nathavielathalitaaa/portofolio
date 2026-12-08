@@ -39,6 +39,7 @@ export type KeyboardScene = {
   counter: CounterModel;
   counterId: string;
   columns: number;
+  developerCardNodeId: string | null;
 };
 
 // Geometry contract of assets/keyboard/keycaps.glb, in key-width units.
@@ -52,6 +53,7 @@ export type DeveloperCardInfo = {
   name: string;
   title: string;
   email: string;
+  wa: string;
   link: string;
 };
 
@@ -134,12 +136,15 @@ export function createKeyboardScene(
       visible: true, castShadow: true, receiveShadow: true, children: [], transform: transform(position, scale),
     }, layout);
   }
+  let developerCardNodeId: string | null = null;
   if (developerCard) {
+    const cardWidth = (outerX - 0.14) * 2;
+    const cardHeight = (outerZ - 0.14) * 2;
     const cardId = newId("as");
     doc.assets[cardId] = {
       id: cardId,
       kind: "texture",
-      name: developerCardArtwork(developerCard),
+      name: developerCardArtwork(developerCard, cardWidth / cardHeight),
       hash: "developer-card",
       size: 0,
     };
@@ -149,12 +154,7 @@ export function createKeyboardScene(
       transparent: true,
       maps: { map: cardId, normalMap: null, roughnessMap: null },
     });
-    const cardWidth = Math.min(
-      (outerX - 0.25) * 1.8,
-      (outerZ - 0.25) * 1.8 * 1.6
-    );
-    const cardHeight = cardWidth / 1.6;
-    add(
+    developerCardNodeId = add(
       {
         id: newId("nd"),
         name: "Developer Card",
@@ -165,8 +165,8 @@ export function createKeyboardScene(
           params: { width: cardWidth, height: cardHeight },
         },
         transform: {
-          ...transform([0, -0.015, 0]),
-          rotation: [Math.PI / 2, 0, -Math.PI / 4],
+          ...transform([0, -0.004, 0]),
+          rotation: [Math.PI / 2, 0, 0],
         },
         visible: true,
         castShadow: false,
@@ -246,40 +246,64 @@ export function createKeyboardScene(
     transform: transform([0, -5.336 * 289 / 457 / 2, 0], [5.336, 5.336 * 289 / 457, 1]),
     visible: frame === 0, castShadow: false, receiveShadow: false, children: [],
   }, catId)) as [string, string];
-  return { document: doc, keys, boardId, spinId, revealId, catId, frameIds, labelsId, defaultLabelId, counter, counterId, columns: cols,
-    pointerTargets: keys.map((k) => k.nodeId) };
+  const pointerTargets = keys.map((k) => k.nodeId);
+  if (developerCardNodeId) {
+    pointerTargets.push(developerCardNodeId);
+  }
+  return {
+    document: doc,
+    keys,
+    boardId,
+    spinId,
+    revealId,
+    catId,
+    frameIds,
+    labelsId,
+    defaultLabelId,
+    counter,
+    counterId,
+    columns: cols,
+    developerCardNodeId,
+    pointerTargets,
+  };
 }
 
 export const resolveKeyboardAsset = async (asset: ChibiDocument["assets"][string]): Promise<string> =>
   asset.name === "keycaps.glb" ? KEYBOARD_MODEL_URL : asset.name;
 
 /** Rasterized by the texture loader, then rendered on the keyboard underside. */
-function developerCardArtwork(card: DeveloperCardInfo): string {
+function developerCardArtwork(card: DeveloperCardInfo, aspectRatio = 1.6): string {
   const esc = (s: string) =>
     s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   const trunc = (s: string, max: number) =>
     s.length > max ? `${s.slice(0, max - 1)}…` : s;
 
+  const width = 1024;
+  const height = Math.max(480, Math.round(width / Math.max(aspectRatio, 0.8)));
+
   const name = esc(trunc(card.name, 30));
   const title = esc(trunc(card.title, 34));
   const email = esc(trunc(card.email, 32));
+  const wa = esc(trunc(card.wa, 28));
   const link = esc(trunc(card.link, 32));
 
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="640" viewBox="0 0 1024 640">
-  <rect x="8" y="8" width="1008" height="624" rx="36" fill="#0f172a" stroke="#334155" stroke-width="4"/>
-  <circle cx="56" cy="52" r="11" fill="#ef4444"/>
-  <circle cx="92" cy="52" r="11" fill="#f59e0b"/>
-  <circle cx="128" cy="52" r="11" fill="#22c55e"/>
-  <text x="512" y="60" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="24" text-anchor="middle">developer_card.json</text>
-  <line x1="24" y1="88" x2="1000" y2="88" stroke="#1e293b" stroke-width="2"/>
-  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="30">
-    <text x="56" y="165" fill="#94a3b8">{</text>
-    <text x="96" y="240"><tspan fill="#38bdf8">"name"</tspan><tspan fill="#94a3b8">: </tspan><tspan fill="#4ade80">"${name}"</tspan><tspan fill="#94a3b8">,</tspan></text>
-    <text x="96" y="315"><tspan fill="#38bdf8">"title"</tspan><tspan fill="#94a3b8">: </tspan><tspan fill="#4ade80">"${title}"</tspan><tspan fill="#94a3b8">,</tspan></text>
-    <text x="96" y="390"><tspan fill="#38bdf8">"email"</tspan><tspan fill="#94a3b8">: </tspan><tspan fill="#4ade80">"${email}"</tspan><tspan fill="#94a3b8">,</tspan></text>
-    <text x="96" y="465"><tspan fill="#38bdf8">"link"</tspan><tspan fill="#94a3b8">: </tspan><tspan fill="#4ade80">"${link}"</tspan></text>
-    <text x="56" y="540" fill="#94a3b8">}</text>
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+  <rect x="6" y="6" width="${width - 12}" height="${height - 12}" rx="32" fill="#0f172a" stroke="#334155" stroke-width="4"/>
+  <circle cx="52" cy="48" r="10" fill="#ef4444"/>
+  <circle cx="86" cy="48" r="10" fill="#f59e0b"/>
+  <circle cx="120" cy="48" r="10" fill="#22c55e"/>
+  <text x="${width / 2}" y="55" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="22" text-anchor="middle">developer_card.json</text>
+  <line x1="20" y1="82" x2="${width - 20}" y2="82" stroke="#1e293b" stroke-width="2"/>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="27">
+    <text x="52" y="140" fill="#94a3b8">{</text>
+    <text x="90" y="198"><tspan fill="#38bdf8">"name"</tspan><tspan fill="#94a3b8">: </tspan><tspan fill="#4ade80">"${name}"</tspan><tspan fill="#94a3b8">,</tspan></text>
+    <text x="90" y="256"><tspan fill="#38bdf8">"title"</tspan><tspan fill="#94a3b8">: </tspan><tspan fill="#4ade80">"${title}"</tspan><tspan fill="#94a3b8">,</tspan></text>
+    <text x="90" y="314"><tspan fill="#38bdf8">"email"</tspan><tspan fill="#94a3b8">: </tspan><tspan fill="#4ade80">"${email}"</tspan><tspan fill="#94a3b8">,</tspan></text>
+    <text x="90" y="372"><tspan fill="#38bdf8">"wa"</tspan><tspan fill="#94a3b8">: </tspan><tspan fill="#4ade80">"${wa}"</tspan><tspan fill="#94a3b8">,</tspan></text>
+    <text x="90" y="430"><tspan fill="#38bdf8">"link"</tspan><tspan fill="#94a3b8">: </tspan><tspan fill="#4ade80">"${link}"</tspan></text>
+    <text x="52" y="488" fill="#94a3b8">}</text>
   </g>
+  <text x="${width / 2}" y="${height - 28}" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="20" text-anchor="middle">🔒 Tap card for Student ID</text>
 </svg>`;
   return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }

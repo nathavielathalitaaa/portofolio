@@ -88,7 +88,7 @@ export function createKeyboardMotion(
         z: centerZ + right / Math.sqrt(2) - up / Math.sqrt(6),
       },
       rotation: section === "contact"
-        ? { x: Math.PI, y: Math.PI / 12, z: 0 }
+        ? { x: Math.PI, y: Math.PI / 6, z: 0 }
         : section === "projects"
           ? { x: Math.PI, y: Math.PI / 3, z: Math.PI }
           : { x: 0, y: section === "skills" ? (mobile ? Math.PI / 6 : Math.PI / 12) : 0, z: 0 },
@@ -143,8 +143,8 @@ export function createKeyboardMotion(
       if (next === "contact") {
         // Keep the keyboard flipped upside down to display developer_card.json with a gentle yaw sway.
         sectionTweens[1]?.kill();
-        loops.push(gsap.fromTo(rotation, { x: Math.PI, y: Math.PI / 12, z: 0 }, {
-          y: -Math.PI / 12, duration: 5, repeat: -1, yoyo: true,
+        loops.push(gsap.fromTo(rotation, { x: Math.PI, y: Math.PI / 6, z: 0 }, {
+          y: 0, duration: 5, repeat: -1, yoyo: true,
           yoyoEase: true, ease: "power1.out", onUpdate: applyPose,
         }));
       }

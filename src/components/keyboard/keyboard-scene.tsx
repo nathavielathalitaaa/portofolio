@@ -9,6 +9,7 @@ import { setSceneStatus } from "@/lib/scene-health";
 import { usePreloader } from "../preloader";
 import { sanitizeKeyboardSkills } from "./keyboard-sanitize";
 import { createKeyboardScene, resolveKeyboardAsset, type KeyboardKey, type KeyboardSkill } from "./scene";
+import { StudentCardModal } from "./student-card-modal";
 import { createKeyInput, isTypingTarget } from "./input";
 import { createKeyboardMotion, type KeyboardSection } from "./motion";
 import { useKeyboardSounds } from "./use-keyboard-sounds";
@@ -35,6 +36,7 @@ export default function KeyboardScene({ maxDpr }: { maxDpr: number }) {
   const ready = loadVersion > 0;
   const [section, setSection] = useState<KeyboardSection>("hero");
   const [selected, setSelected] = useState<KeyboardSkill | null>(null);
+  const [cardOpen, setCardOpen] = useState(false);
   const playSound = useKeyboardSounds();
   const { resolvedTheme } = useTheme();
   const isDark = resolvedTheme !== "light";
@@ -55,15 +57,18 @@ export default function KeyboardScene({ maxDpr }: { maxDpr: number }) {
       })),
     [sanitizedSkills]
   );
-  const developerCard = useMemo(
-    () => ({
+  const developerCard = useMemo(() => {
+    const rawWa = config.social.whatsapp || "";
+    const digits = rawWa.replace(/\D/g, "");
+    const formattedWa = digits ? `+${digits}` : rawWa;
+    return {
       name: config.author,
       title: config.tagline,
       email: config.email,
+      wa: formattedWa,
       link: config.siteUrl.replace(/^https?:\/\//, ""),
-    }),
-    [config.author, config.tagline, config.email, config.siteUrl]
-  );
+    };
+  }, [config.author, config.tagline, config.email, config.social.whatsapp, config.siteUrl]);
   const scene = useMemo(
     () => createKeyboardScene(keyboardSkills, 6, isDark, developerCard),
     [keyboardSkills, isDark, developerCard]
@@ -124,6 +129,15 @@ export default function KeyboardScene({ maxDpr }: { maxDpr: number }) {
   }), [input, scene, playSound, markActive, ready, isLoading, recordPress]);
 
   const onPointerEvent = useCallback((event: ScenePointerEvent) => {
+    if (
+      scene.developerCardNodeId &&
+      event.nodeId === scene.developerCardNodeId
+    ) {
+      if (event.type === "pointerDown") {
+        setCardOpen(true);
+      }
+      return;
+    }
     const pointer = `pointer:${event.pointerId}`;
     switch (event.type) {
       case "hoverEnter":
@@ -134,7 +148,7 @@ export default function KeyboardScene({ maxDpr }: { maxDpr: number }) {
       case "pointerUp":
       case "pointerCancel": input.release(pointer); break;
     }
-  }, [input]);
+  }, [input, scene.developerCardNodeId]);
   const onLoad = useCallback(() => {
     if (failed.current) return;
     setLoadVersion((version) => version + 1);
@@ -238,6 +252,7 @@ export default function KeyboardScene({ maxDpr }: { maxDpr: number }) {
           </a>
         </div>
       )}
+      <StudentCardModal open={cardOpen} onOpenChange={setCardOpen} />
     </>
   );
 }

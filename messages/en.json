@@ -166,5 +166,31 @@
     "title": "Page Not Found",
     "description": "The page you are looking for does not exist or has been moved.",
     "backHome": "Back to Home"
+  },
+  "StudentCard": {
+    "title": "Student ID & Competition Card",
+    "subtitle": "Enter the 6-digit PIN to unlock tournament registration details.",
+    "pinLabel": "Access PIN (6 Digits)",
+    "pinPlaceholder": "••••••",
+    "unlock": "Unlock Card",
+    "verifying": "Verifying...",
+    "invalidPin": "Incorrect PIN.",
+    "attemptsLeft": "Attempts remaining: {count}",
+    "lockedOut": "Too many failed attempts. Retry in {seconds}s.",
+    "close": "Close",
+    "verifiedBadge": "Verified",
+    "competitionTitle": "Competition Registration Info",
+    "nama": "Full Name",
+    "nis": "Student ID (NIS)",
+    "kelas": "Class",
+    "sekolah": "School",
+    "email": "Email",
+    "whatsapp": "WhatsApp",
+    "github": "GitHub",
+    "linkedin": "LinkedIn",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyAll": "Copy All Details",
+    "copiedAll": "All Details Copied!"
   }
 }

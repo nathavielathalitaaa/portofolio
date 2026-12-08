@@ -139,6 +139,19 @@ create policy "Public read semester2_sections"
 -- Intentionally ZERO public policies on contact_messages.
 -- All inserts and reads go through server-side SUPABASE_SERVICE_ROLE_KEY.
 
+-- 7. Student Card PIN Rate-Limit Attempts (server-only)
+create table if not exists public.pin_attempts (
+  id uuid primary key default gen_random_uuid(),
+  ip_hash text not null,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists idx_pin_attempts_ip_created
+  on public.pin_attempts (ip_hash, created_at desc);
+
+alter table public.pin_attempts enable row level security;
+-- Intentionally ZERO public policies on pin_attempts.
+
 -- =========================================================================
 -- Storage Bucket: portfolio-media (50 MB limit, image/* & video/mp4,webm)
 -- =========================================================================

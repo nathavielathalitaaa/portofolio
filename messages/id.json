@@ -166,5 +166,31 @@
     "title": "Halaman Tidak Ditemukan",
     "description": "Halaman yang Anda cari tidak tersedia atau telah dipindahkan.",
     "backHome": "Kembali ke Beranda"
+  },
+  "StudentCard": {
+    "title": "Kartu Identitas Siswa & Lomba",
+    "subtitle": "Masukkan 6 digit PIN untuk membuka biodata pendaftaran kompetisi.",
+    "pinLabel": "PIN Akses (6 Digit)",
+    "pinPlaceholder": "••••••",
+    "unlock": "Buka Kartu",
+    "verifying": "Memverifikasi...",
+    "invalidPin": "PIN salah.",
+    "attemptsLeft": "Sisa percobaan: {count}",
+    "lockedOut": "Terlalu banyak percobaan salah. Coba lagi dalam {seconds} detik.",
+    "close": "Tutup",
+    "verifiedBadge": "Terverifikasi",
+    "competitionTitle": "Data Pendaftaran Lomba",
+    "nama": "Nama Lengkap",
+    "nis": "NIS",
+    "kelas": "Kelas",
+    "sekolah": "Sekolah",
+    "email": "Email",
+    "whatsapp": "WhatsApp",
+    "github": "GitHub",
+    "linkedin": "LinkedIn",
+    "copy": "Salin",
+    "copied": "Tersalin",
+    "copyAll": "Salin Semua Data",
+    "copiedAll": "Semua Data Tersalin!"
   }
 }

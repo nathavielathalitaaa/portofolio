@@ -20,7 +20,35 @@ Selain itu, portofolio harus:
 
 ### Goals
 - **Visual & Interactive Fidelity:** Halaman utama (`/`) mempertahankan estetika, tipografi (`Space Grotesk` + `Unbounded`), latar belakang partikel kosmik, dark/light mode, preloader, elastic cursor, header/menu full-screen, animasi GSAP + Motion, smooth scroll Lenis, dan **keyboard 3D interaktif** (`@chibi3d/runtime` + Three.js + React Three Fiber) identik dengan `Naresh-Khatri/3d-portfolio`.
-- **100% Personal Content:** Seluruh teks, metadata SEO, skill keycaps, pengalaman/lomba, 5 proyek utama (`DeployX HRIS`, `BQIS`, `DTP AI Object Detector`, `SIMORA`, `SahabatBuku`), tautan sosial, dan aset media diisi konten asli Nathaviela.
+- **100% Personal Content:** Seluruh teks, metadata SEO, skill keycaps, pengalaman/lomba, 5 prolalita@lalita-LOQ-15IRX9:~/Projects/Techcompfest-2027$ git branch --show-current
+git log -1 --oneline
+git remote -v
+git status --short
+feat/data-normalization
+3ef5047 (HEAD -> feat/data-normalization) feat(ai): finalize P0 implementation and backend handoff docs
+origin  https://github.com/Bluzee-igni/Techcompfest-2027.git (fetch)
+origin  https://github.com/Bluzee-igni/Techcompfest-2027.git (push)
+ M config/recommendation.php
+ M resources/js/app.tsx
+ M routes/web.php
+?? app/Console/Commands/PreparePilotEvalDbCommand.php
+?? app/Http/Controllers/PilotEvaluationController.php
+?? app/Http/Middleware/EnforcePilotRespondentLock.php
+?? notebooks/
+?? resources/views/pilot-eval-facilitator.blade.php
+?? resources/views/pilot-eval-respondent.blade.php
+?? tests/Feature/PilotEvaluationHarnessTest.php
+lalita@lalita-LOQ-15IRX9:~/Projects/Techcompfest-2027$ git push origin feat/data-normalization
+Enumerating objects: 30, done.
+Counting objects: 100% (30/30), done.
+Delta compression using up to 16 threads
+Compressing objects: 100% (16/16), done.
+Writing objects: 100% (17/17), 28.87 KiB | 7.22 MiB/s, done.
+Total 17 (delta 9), reused 0 (delta 0), pack-reused 0 (from 0)
+remote: Resolving deltas: 100% (9/9), completed with 9 local objects.
+To https://github.com/Bluzee-igni/Techcompfest-2027.git
+   b8a5253..3ef5047  feat/data-normalization -> feat/data-normalization
+lalita@lalita-LOQ-15IRX9:~/Projects/Techcompfest-2027$ yek utama (`DeployX HRIS`, `BQIS`, `DTP AI Object Detector`, `SIMORA`, `SahabatBuku`), tautan sosial, dan aset media diisi konten asli Nathaviela.
 - **Semester 1 External Jump:** Navigasi Semester 1 langsung mengarah keluar (`target="_blank" rel="noopener noreferrer"`) ke `https://refleksi-siswa-zc2zpz1.gamma.site/nathaviela`.
 - **Integrated Semester 2 Redesign (`/semester-2`):** Seluruh 7 bagian Refleksi Semester 2 tetap lengkap (identitas & progres, refleksi umum, grafik perbandingan karakter S1 vs S2, tantangan & solusi + skill dipelajari, 7 kompetisi, partisipasi COMPFEST + galeri DTP 11 foto/video, dan pesan interaktif untuk orang tua/wali kelas), didesain ulang menggunakan sistem visual 3D portfolio (dark/light mode, glassmorphism, partikel, tipografi, dan navigasi yang sama).
 - **Bilingual (ID & EN) Across All Content:** Menggunakan modul open-source **`next-intl`** (lisensi MIT) dengan tombol switch bahasa `ID | EN` di Header. Seluruh teks UI statis (`messages/id.json` & `messages/en.json`) **dan** seluruh konten dinamis dari database (profil, deskripsi tombol keyboard 3D, pengalaman, proyek, serta Refleksi Semester 2) tersedia dalam dua bahasa (Indonesia & Inggris), dengan fallback otomatis jika salah satu bahasa belum diisi di `/admin`.

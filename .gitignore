@@ -25,5 +25,7 @@ dist-ssr
 
 # Next.js & TypeScript build artifacts
 .next/
+.vercel
 next-env.d.ts
 tsconfig.tsbuildinfo
+.env*

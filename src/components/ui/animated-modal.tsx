@@ -236,18 +236,16 @@ const CloseIcon = () => {
 // Add it in a separate file, I've added here for simplicity
 export const useOutsideClick = (
   ref: React.RefObject<HTMLDivElement | null>,
-  callback: Function
+  callback: (event: MouseEvent | TouchEvent) => void
 ) => {
   useEffect(() => {
-    const listener = (
-      event: any
-      //  React.MouseEvent<HTMLDivElement> | React.TouchEvent<HTMLDivElement>
-    ) => {
-      // DO NOTHING if the element being clicked is the target element or their children
+    const listener = (event: MouseEvent | TouchEvent) => {
+      const target = event.target as HTMLElement | null;
       if (
         !ref.current ||
-        ref.current.contains(event.target) ||
-        !event.target.classList.contains("no-click-outside")
+        !target ||
+        ref.current.contains(target) ||
+        !target.classList.contains("no-click-outside")
       ) {
         return;
       }

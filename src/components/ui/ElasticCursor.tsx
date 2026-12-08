@@ -16,7 +16,7 @@ import { usePreloader } from "../preloader";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { usePathname } from "next/navigation";
 
-function useTicker(callback: any, paused: boolean) {
+function useTicker(callback: gsap.TickerCallback, paused: boolean) {
   useEffect(() => {
     if (!paused && callback) {
       gsap.ticker.add(callback);
@@ -79,7 +79,7 @@ type ActiveTarget = {
   offX: number;
   offY: number;
 };
-type Setters = Record<string, Function>;
+type Setters = Record<string, ReturnType<typeof gsap.quickSetter>>;
 
 function measure(el: HTMLElement): Base {
   const r = el.getBoundingClientRect();

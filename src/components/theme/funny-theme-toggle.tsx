@@ -30,8 +30,10 @@ export default function FunnyThemeToggle({
   const ref = React.useRef<HTMLButtonElement>(null);
 
   const toggleTheme = async (newTheme: string, event?: React.MouseEvent) => {
-    // @ts-ignore
-    if (!document.startViewTransition || !event) {
+    const doc = document as Document & {
+      startViewTransition?: (cb: () => void) => { ready: Promise<void> };
+    };
+    if (!doc.startViewTransition || !event) {
       setTheme(newTheme);
       return;
     }
@@ -45,8 +47,7 @@ export default function FunnyThemeToggle({
     const bottom = window.innerHeight - top;
     const maxRadius = Math.hypot(Math.max(left, right), Math.max(top, bottom));
 
-    // @ts-ignore
-    const transition = document.startViewTransition(() => {
+    const transition = doc.startViewTransition(() => {
       flushSync(() => {
         setTheme(newTheme);
       });

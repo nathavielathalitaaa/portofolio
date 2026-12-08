@@ -1,6 +1,6 @@
 import { useCallback, useRef } from "react";
 
-export const useThrottle = <T extends (...args: any[]) => void>(
+export const useThrottle = <T extends (...args: never[]) => void>(
   func: T,
   limit: number
 ): T => {

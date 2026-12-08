@@ -1,5 +1,3 @@
-"use client";
-
 import React from "react";
 import SmoothScroll from "@/components/smooth-scroll";
 import { cn } from "@/lib/utils";
@@ -9,6 +7,8 @@ import SkillsSection from "@/components/sections/skills";
 import ExperienceSection from "@/components/sections/experience";
 import ProjectsSection from "@/components/sections/projects";
 import ContactSection from "@/components/sections/contact";
+
+export const dynamic = "force-dynamic";
 
 export default function MainPage() {
   return (

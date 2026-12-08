@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { SiGithub, SiInstagram, SiWhatsapp } from "react-icons/si";
 import { FaLinkedin } from "react-icons/fa6";
 import { usePortfolio } from "@/contexts/portfolio-context";
+import { safeHref } from "@/lib/sanitize";
 import { cn } from "@/lib/utils";
 import { Button } from "../ui/button";
 import SectionWrapper from "../ui/section-wrapper";
@@ -132,7 +133,7 @@ const HeroSection = () => {
 
                 {config.resumeUrl && config.resumeUrl.trim().length > 0 && (
                   <a
-                    href={config.resumeUrl}
+                    href={safeHref(config.resumeUrl)}
                     target="_blank"
                     rel="noopener noreferrer"
                   >
@@ -157,7 +158,7 @@ const HeroSection = () => {
                   {socialItems.map((item) => (
                     <a
                       key={item.name}
-                      href={item.href}
+                      href={safeHref(item.href)}
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={item.name}

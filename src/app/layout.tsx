@@ -6,7 +6,10 @@ import { Providers } from "@/components/providers";
 import { SiteFrame } from "@/components/site-frame";
 import { localizePortfolioData, normalizeLocale } from "@/lib/i18n-utils";
 import { getPortfolioData } from "@/lib/portfolio-data";
+import { escapeJsonLd } from "@/lib/sanitize";
 import "./globals.css";
+
+export const dynamic = "force-dynamic";
 
 const spaceGroteskSans = Space_Grotesk({
   subsets: ["latin"],
@@ -104,7 +107,7 @@ export default async function RootLayout({
       <head>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
+          dangerouslySetInnerHTML={{ __html: escapeJsonLd(personJsonLd) }}
         />
       </head>
       <body>

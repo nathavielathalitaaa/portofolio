@@ -4,6 +4,7 @@ import React, { useMemo } from "react";
 import { motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { usePortfolio } from "@/contexts/portfolio-context";
+import { safeMediaUrl } from "@/lib/sanitize";
 import { cn } from "@/lib/utils";
 import type { ExperienceLocalized, SkillLocalized } from "@/types/portfolio";
 import { Badge } from "../ui/badge";
@@ -144,16 +145,17 @@ const ExperienceCard = ({
           <div className="flex flex-wrap gap-2">
             {experience.skillSlugs.map((slug) => {
               const skill = skillMap.get(slug.toLowerCase());
+              const iconSrc = safeMediaUrl(skill?.icon);
               return (
                 <Badge
                   key={slug}
                   variant="outline"
                   className="gap-1.5 text-xs font-normal text-muted-foreground bg-secondary/30 border-transparent"
                 >
-                  {skill?.icon && (
+                  {iconSrc && (
                     /* eslint-disable-next-line @next/next/no-img-element */
                     <img
-                      src={skill.icon}
+                      src={iconSrc}
                       alt=""
                       className="w-3.5 h-3.5 object-contain grayscale opacity-60 transition duration-300 group-hover:grayscale-0 group-hover:opacity-100"
                     />

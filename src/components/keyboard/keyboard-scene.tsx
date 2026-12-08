@@ -3,6 +3,7 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { ChibiScene, type ChibiSceneApi, type ScenePointerEvent, type RuntimeEvent } from "@chibi3d/runtime";
 import { usePortfolio } from "@/contexts/portfolio-context";
+import { safeHexColor, safeMediaUrl } from "@/lib/sanitize";
 import { setSceneStatus } from "@/lib/scene-health";
 import { usePreloader } from "../preloader";
 import { sanitizeKeyboardSkills } from "./keyboard-sanitize";
@@ -42,9 +43,11 @@ export default function KeyboardScene({ maxDpr }: { maxDpr: number }) {
         name: skill.slug,
         label: skill.label,
         shortDescription: skill.shortDescription,
-        color: skill.color,
-        keyboardColor: skill.keyboardColor || skill.color,
-        icon: skill.keyboardIcon || skill.icon,
+        color: safeHexColor(skill.color),
+        keyboardColor: safeHexColor(skill.keyboardColor || skill.color),
+        icon:
+          safeMediaUrl(skill.keyboardIcon || skill.icon) ||
+          "/assets/keyboard/logos/react.svg",
         shortcut: skill.shortcut || undefined,
       })),
     [sanitizedSkills]

@@ -4,6 +4,7 @@ import React from "react";
 import { SiGithub, SiInstagram, SiWhatsapp } from "react-icons/si";
 import { FaLinkedin } from "react-icons/fa6";
 import { usePortfolio } from "@/contexts/portfolio-context";
+import { safeHref } from "@/lib/sanitize";
 import { Button } from "../ui/button";
 
 const SocialMediaButtons = () => {
@@ -37,7 +38,7 @@ const SocialMediaButtons = () => {
       {buttons.map((button) => (
         <a
           key={button.name}
-          href={button.href}
+          href={safeHref(button.href)}
           target="_blank"
           rel="noopener noreferrer"
           aria-label={button.name}

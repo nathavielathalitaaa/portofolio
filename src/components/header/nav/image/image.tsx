@@ -3,6 +3,7 @@
 import React from "react";
 import { motion } from "motion/react";
 import Image from "next/image";
+import { safeMediaUrl } from "@/lib/sanitize";
 import { opacity } from "../../anim";
 import styles from "./style.module.scss";
 
@@ -20,7 +21,7 @@ const NavImage: React.FC<NavImageProps> = ({ src, isActive }) => {
       className={styles.imageContainer}
     >
       <Image
-        src={src || "/assets/profile.png"}
+        src={safeMediaUrl(src) || "/assets/profile.png"}
         width={400}
         height={400}
         className="my-32 w-full h-auto object-cover rounded-xl"

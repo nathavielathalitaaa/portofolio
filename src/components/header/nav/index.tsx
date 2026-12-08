@@ -4,6 +4,7 @@ import React, { useMemo, useState } from "react";
 import { motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { usePortfolio } from "@/contexts/portfolio-context";
+import { safeHref } from "@/lib/sanitize";
 import { cn } from "@/lib/utils";
 import { height } from "../anim";
 import Body, { type NavLinkItem } from "./body/body";
@@ -57,7 +58,7 @@ const Nav: React.FC<NavProps> = ({ setIsActive }) => {
       },
       {
         title: `${t("semester1")} ↗`,
-        href: config.semester1Url,
+        href: safeHref(config.semester1Url),
         thumbnail: "/assets/about1.jpeg",
         external: true,
       },

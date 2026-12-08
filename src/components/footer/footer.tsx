@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { usePortfolio } from "@/contexts/portfolio-context";
+import { safeHref } from "@/lib/sanitize";
 import SocialMediaButtons from "../social/social-media-icons";
 import { Button } from "../ui/button";
 
@@ -40,7 +41,7 @@ function Footer() {
           </Button>
         </Link>
         <a
-          href={config.semester1Url}
+          href={safeHref(config.semester1Url)}
           target="_blank"
           rel="noopener noreferrer"
         >

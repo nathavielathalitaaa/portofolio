@@ -3,6 +3,7 @@
 import React from "react";
 import { useTranslations } from "next-intl";
 import { usePortfolio } from "@/contexts/portfolio-context";
+import { safeHref } from "@/lib/sanitize";
 import {
   Card,
   CardContent,
@@ -38,7 +39,7 @@ const ContactSection = () => {
               <a
                 target="_blank"
                 rel="noopener noreferrer"
-                href={`mailto:${config.email}`}
+                href={safeHref(`mailto:${config.email}`)}
                 className="text-foreground underline underline-offset-4 hover:text-primary"
               >
                 {config.email.replace(/@/g, "(at)")}

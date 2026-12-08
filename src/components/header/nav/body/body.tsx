@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { safeHref } from "@/lib/sanitize";
 import { cn } from "@/lib/utils";
 import { blur, translate } from "../../anim";
 import styles from "./style.module.scss";
@@ -83,7 +84,7 @@ export default function Body({
           return (
             <a
               key={`l_${index}`}
-              href={href}
+              href={safeHref(href)}
               target="_blank"
               rel="noopener noreferrer"
               onClick={(e) => {

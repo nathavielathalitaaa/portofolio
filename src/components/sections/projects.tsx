@@ -5,6 +5,7 @@ import { ArrowUpRight } from "lucide-react";
 import { motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { usePortfolio } from "@/contexts/portfolio-context";
+import { safeHref, safeMediaUrl } from "@/lib/sanitize";
 import type { ProjectLocalized, SkillLocalized } from "@/types/portfolio";
 import { FloatingDock } from "../ui/floating-dock";
 import {
@@ -56,13 +57,15 @@ const ProjectCard = ({
     slugs.map((slug) => {
       const skill = skillMap.get(slug.toLowerCase());
       const label = skill?.label ?? slug;
-      const iconSrc = skill?.icon ?? `/assets/keyboard/logos/${slug.toLowerCase()}.svg`;
+      const iconSrc = safeMediaUrl(
+        skill?.icon ?? `/assets/keyboard/logos/${slug.toLowerCase()}.svg`
+      );
       return {
         title: label,
         icon: (
           /* eslint-disable-next-line @next/next/no-img-element */
           <img
-            src={iconSrc}
+            src={iconSrc || "/assets/keyboard/logos/react.svg"}
             alt={label}
             className="h-full w-full object-contain"
           />
@@ -72,10 +75,11 @@ const ProjectCard = ({
 
   const frontendItems = toDockItems(project.frontendSkills);
   const backendItems = toDockItems(project.backendSkills);
+  const coverSrc = safeMediaUrl(project.coverImage) || "/assets/profile.png";
   const gallery =
     project.galleryImages.length > 0
-      ? project.galleryImages
-      : [project.coverImage];
+      ? project.galleryImages.map((img) => safeMediaUrl(img)).filter(Boolean)
+      : [coverSrc];
 
   return (
     <div className="flex items-center justify-center">
@@ -90,7 +94,7 @@ const ProjectCard = ({
             onBlur={() => setIsHovered(false)}
           >
             <ScrollingPreview
-              src={project.coverImage}
+              src={coverSrc}
               alt={project.title}
               isHovered={isHovered}
             />
@@ -121,7 +125,7 @@ const ProjectCard = ({
               <div className="shrink-0 flex items-center gap-4">
                 {project.githubUrl && project.githubUrl !== "#" && (
                   <a
-                    href={project.githubUrl}
+                    href={safeHref(project.githubUrl)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-xs text-muted-foreground hover:text-foreground transition-colors underline underline-offset-2"
@@ -131,7 +135,7 @@ const ProjectCard = ({
                 )}
                 {project.liveUrl && project.liveUrl !== "#" && (
                   <a
-                    href={project.liveUrl}
+                    href={safeHref(project.liveUrl)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="group flex items-center gap-2 bg-primary text-primary-foreground text-sm font-medium px-4 py-1.5 rounded-full hover:bg-primary/80 transition-colors"

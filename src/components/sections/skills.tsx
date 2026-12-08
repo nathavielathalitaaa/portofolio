@@ -5,6 +5,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useTranslations } from "next-intl";
 import { usePortfolio } from "@/contexts/portfolio-context";
 import { usePerfProfile } from "@/hooks/use-perf-profile";
+import { safeHexColor, safeMediaUrl } from "@/lib/sanitize";
 import { useSceneStatus } from "@/lib/scene-health";
 import { cn } from "@/lib/utils";
 import SectionWrapper from "../ui/section-wrapper";
@@ -49,10 +50,13 @@ const SkillsSection = () => {
             : "sr-only"
         }
       >
-        {skills.map((skill) => (
+        {skills.map((skill) => {
+          const skillColor = safeHexColor(skill.color);
+          const skillIcon = safeMediaUrl(skill.icon);
+          return (
           <li
             key={skill.id}
-            style={{ "--skill": skill.color } as CSSProperties}
+            style={{ "--skill": skillColor } as CSSProperties}
             className={cn(
               "pointer-events-auto",
               "group relative flex flex-col items-center justify-center gap-3 overflow-hidden rounded-2xl p-5",
@@ -67,20 +71,23 @@ const SkillsSection = () => {
               style={{ background: "var(--skill)" }}
               className="pointer-events-none absolute -top-6 h-16 w-16 rounded-full opacity-25 blur-2xl transition-opacity duration-300 group-hover:opacity-70"
             />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={skill.icon}
-              alt={skill.label}
-              width={44}
-              height={44}
-              loading="lazy"
-              className="relative size-9 object-contain drop-shadow-sm transition-transform duration-300 group-hover:scale-110 md:size-11"
-            />
+            {skillIcon && (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img
+                src={skillIcon}
+                alt={skill.label}
+                width={44}
+                height={44}
+                loading="lazy"
+                className="relative size-9 object-contain drop-shadow-sm transition-transform duration-300 group-hover:scale-110 md:size-11"
+              />
+            )}
             <span className="relative text-center text-xs font-medium text-foreground/80 transition-colors group-hover:text-foreground md:text-sm">
               {skill.label}
             </span>
           </li>
-        ))}
+          );
+        })}
       </ul>
     </SectionWrapper>
   );

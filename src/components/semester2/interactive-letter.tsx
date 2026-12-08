@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Heart, MailOpen, PhoneIncoming, Sparkles, X } from "lucide-react";
+import { safeMediaUrl } from "@/lib/sanitize";
 
 interface InteractiveLetterProps {
   message: string;
@@ -24,6 +25,8 @@ export function InteractiveLetter({
   avatarSrc,
 }: InteractiveLetterProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const safeAvatarSrc = safeMediaUrl(avatarSrc);
+  const safeParentPhoto = safeMediaUrl(parentPhotoPath);
 
   return (
     <div className="mx-auto max-w-3xl">
@@ -52,9 +55,9 @@ export function InteractiveLetter({
                 <span className="absolute inline-flex h-24 w-24 animate-ping rounded-full bg-chart-1/25" />
                 <span className="absolute inline-flex h-28 w-28 rounded-full border border-chart-1/30" />
                 <div className="relative h-20 w-20 overflow-hidden rounded-full border-2 border-chart-1/60 bg-secondary shadow-md">
-                  {avatarSrc ? (
+                  {safeAvatarSrc ? (
                     <img
-                      src={avatarSrc}
+                      src={safeAvatarSrc}
                       alt={incomingFrom}
                       className="h-full w-full object-cover"
                     />
@@ -123,10 +126,10 @@ export function InteractiveLetter({
                   &ldquo;{message}&rdquo;
                 </blockquote>
 
-                {parentPhotoPath ? (
+                {safeParentPhoto ? (
                   <div className="overflow-hidden rounded-2xl border border-border bg-secondary/40">
                     <img
-                      src={parentPhotoPath}
+                      src={safeParentPhoto}
                       alt={incomingTitle}
                       className="max-h-[420px] w-full object-cover"
                     />

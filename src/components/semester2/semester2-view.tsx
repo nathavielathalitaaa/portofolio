@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import Particles from "@/components/particles";
 import { usePortfolio } from "@/contexts/portfolio-context";
+import { safeHexColor, safeHref, safeMediaUrl } from "@/lib/sanitize";
 import { CharacterChart } from "@/components/semester2/character-chart";
 import { DtpGallery } from "@/components/semester2/dtp-gallery";
 import { InteractiveLetter } from "@/components/semester2/interactive-letter";
@@ -133,6 +134,11 @@ export function Semester2View() {
       semester2.partisipasi.praPkl.fotoPath.trim()
   );
 
+  const semester1Href = safeHref(config.semester1Url);
+  const hasSemester1Url = Boolean(config.semester1Url) && semester1Href !== "#";
+  const coverPhotoSrc = safeMediaUrl(semester2.cover.fotoDiriPath);
+  const praPklPhotoSrc = safeMediaUrl(semester2.partisipasi.praPkl.fotoPath);
+
   return (
     <div className="relative min-h-screen bg-background text-foreground pb-20">
       <Particles
@@ -166,9 +172,9 @@ export function Semester2View() {
             ))}
           </nav>
 
-          {config.semester1Url ? (
+          {hasSemester1Url ? (
             <a
-              href={config.semester1Url}
+              href={semester1Href}
               target="_blank"
               rel="noopener noreferrer"
               className="hidden md:inline-flex shrink-0 items-center gap-1 rounded-full border border-border bg-card/70 px-3 py-1 text-xs font-medium text-foreground transition-colors hover:bg-secondary"
@@ -257,9 +263,9 @@ export function Semester2View() {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3 pt-1">
-                  {config.semester1Url ? (
+                  {hasSemester1Url ? (
                     <a
-                      href={config.semester1Url}
+                      href={semester1Href}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-md transition-transform hover:scale-[1.02]"
@@ -281,9 +287,9 @@ export function Semester2View() {
               <div className="mx-auto w-full max-w-sm">
                 <div className="relative overflow-hidden rounded-3xl border border-border bg-background/60 p-3 shadow-lg">
                   <div className="aspect-[4/5] w-full overflow-hidden rounded-2xl bg-secondary/50">
-                    {semester2.cover.fotoDiriPath ? (
+                    {coverPhotoSrc ? (
                       <img
-                        src={semester2.cover.fotoDiriPath}
+                        src={coverPhotoSrc}
                         alt={semester2.cover.namaSiswa}
                         className="h-full w-full object-cover"
                       />
@@ -355,21 +361,25 @@ export function Semester2View() {
 
           {semester2.refleksiUmum.galleryImages.length > 0 ? (
             <div className="mt-6 grid gap-4 sm:grid-cols-2">
-              {semester2.refleksiUmum.galleryImages.map((imgSrc, idx) => (
-                <div
-                  key={`${imgSrc}-${idx}`}
-                  className="overflow-hidden rounded-2xl border border-border bg-card/70 backdrop-blur-md"
-                >
-                  <div className="aspect-[16/10] w-full overflow-hidden bg-secondary/40">
-                    <img
-                      src={imgSrc}
-                      alt={`${t("sections.refleksiTitle")} ${idx + 1}`}
-                      loading="lazy"
-                      className="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
-                    />
+              {semester2.refleksiUmum.galleryImages.map((imgSrc, idx) => {
+                const safeImg = safeMediaUrl(imgSrc);
+                if (!safeImg) return null;
+                return (
+                  <div
+                    key={`${imgSrc}-${idx}`}
+                    className="overflow-hidden rounded-2xl border border-border bg-card/70 backdrop-blur-md"
+                  >
+                    <div className="aspect-[16/10] w-full overflow-hidden bg-secondary/40">
+                      <img
+                        src={safeImg}
+                        alt={`${t("sections.refleksiTitle")} ${idx + 1}`}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
+                      />
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           ) : null}
         </section>
@@ -453,10 +463,10 @@ export function Semester2View() {
                         {card.deskripsi}
                       </p>
                     ) : null}
-                    {card.fotoPath ? (
+                    {safeMediaUrl(card.fotoPath) ? (
                       <div className="mt-4 overflow-hidden rounded-xl border border-border bg-secondary/40">
                         <img
-                          src={card.fotoPath}
+                          src={safeMediaUrl(card.fotoPath)}
                           alt={card.label}
                           loading="lazy"
                           className="h-44 w-full object-cover"
@@ -627,15 +637,19 @@ export function Semester2View() {
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {filteredLomba.map((lomba, idx) => {
               const Icon = getCompetitionIcon(lomba.icon);
+              const lombaImg = safeMediaUrl(lomba.gambarPath);
+              const lombaColor = safeHexColor(lomba.warna);
+              const lombaHref = safeHref(lomba.link);
+              const hasLombaLink = Boolean(lomba.link) && lombaHref !== "#";
               return (
                 <div
                   key={`${lomba.namaLomba}-${idx}`}
                   className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card/70 backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
                 >
                   <div className="aspect-[16/10] w-full overflow-hidden bg-secondary/40">
-                    {lomba.gambarPath ? (
+                    {lombaImg ? (
                       <img
-                        src={lomba.gambarPath}
+                        src={lombaImg}
                         alt={lomba.namaLomba}
                         loading="lazy"
                         className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -647,9 +661,9 @@ export function Semester2View() {
                       <span
                         className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold"
                         style={{
-                          borderColor: `${lomba.warna}55`,
-                          backgroundColor: `${lomba.warna}18`,
-                          color: lomba.warna,
+                          borderColor: `${lombaColor}55`,
+                          backgroundColor: `${lombaColor}18`,
+                          color: lombaColor,
                         }}
                       >
                         <Icon className="h-3 w-3" />
@@ -660,10 +674,10 @@ export function Semester2View() {
                       </h3>
                     </div>
 
-                    {lomba.link ? (
+                    {hasLombaLink ? (
                       <div className="mt-4 pt-3 border-t border-border/60">
                         <a
-                          href={lomba.link}
+                          href={lombaHref}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1.5 text-xs font-semibold text-chart-1 hover:underline"
@@ -689,35 +703,38 @@ export function Semester2View() {
           />
 
           <div className="space-y-4">
-            {semester2.partisipasi.kegiatanAkademikList.map((kegiatan, idx) => (
-              <div
-                key={`${kegiatan.namaKegiatan}-${idx}`}
-                className="grid items-center gap-6 overflow-hidden rounded-3xl border border-border bg-card/75 p-5 sm:p-6 backdrop-blur-md md:grid-cols-[0.9fr_1.3fr]"
-              >
-                <div className="aspect-[16/10] w-full overflow-hidden rounded-2xl bg-secondary/40">
-                  {kegiatan.gambarPath ? (
-                    <img
-                      src={kegiatan.gambarPath}
-                      alt={kegiatan.namaKegiatan}
-                      loading="lazy"
-                      className="h-full w-full object-cover"
-                    />
-                  ) : null}
+            {semester2.partisipasi.kegiatanAkademikList.map((kegiatan, idx) => {
+              const kegiatanImg = safeMediaUrl(kegiatan.gambarPath);
+              return (
+                <div
+                  key={`${kegiatan.namaKegiatan}-${idx}`}
+                  className="grid items-center gap-6 overflow-hidden rounded-3xl border border-border bg-card/75 p-5 sm:p-6 backdrop-blur-md md:grid-cols-[0.9fr_1.3fr]"
+                >
+                  <div className="aspect-[16/10] w-full overflow-hidden rounded-2xl bg-secondary/40">
+                    {kegiatanImg ? (
+                      <img
+                        src={kegiatanImg}
+                        alt={kegiatan.namaKegiatan}
+                        loading="lazy"
+                        className="h-full w-full object-cover"
+                      />
+                    ) : null}
+                  </div>
+                  <div className="space-y-3">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-chart-2/15 px-3 py-1 text-xs font-semibold text-chart-2">
+                      <Award className="h-3.5 w-3.5" />
+                      <span>{kegiatan.status}</span>
+                    </span>
+                    <h3 className="font-display text-xl sm:text-2xl font-bold text-foreground">
+                      {kegiatan.namaKegiatan}
+                    </h3>
+                    <p className="text-sm sm:text-base leading-relaxed text-muted-foreground">
+                      {kegiatan.deskripsi}
+                    </p>
+                  </div>
                 </div>
-                <div className="space-y-3">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-chart-2/15 px-3 py-1 text-xs font-semibold text-chart-2">
-                    <Award className="h-3.5 w-3.5" />
-                    <span>{kegiatan.status}</span>
-                  </span>
-                  <h3 className="font-display text-xl sm:text-2xl font-bold text-foreground">
-                    {kegiatan.namaKegiatan}
-                  </h3>
-                  <p className="text-sm sm:text-base leading-relaxed text-muted-foreground">
-                    {kegiatan.deskripsi}
-                  </p>
-                </div>
-              </div>
-            ))}
+              );
+            })}
 
             {hasPraPkl ? (
               <div className="rounded-3xl border border-border bg-card/75 p-6 backdrop-blur-md">
@@ -732,10 +749,10 @@ export function Semester2View() {
                     {semester2.partisipasi.praPkl.deskripsi}
                   </p>
                 ) : null}
-                {semester2.partisipasi.praPkl.fotoPath ? (
+                {praPklPhotoSrc ? (
                   <div className="mt-4 overflow-hidden rounded-2xl border border-border">
                     <img
-                      src={semester2.partisipasi.praPkl.fotoPath}
+                      src={praPklPhotoSrc}
                       alt={t("sections.praPklTitle")}
                       loading="lazy"
                       className="max-h-96 w-full object-cover"

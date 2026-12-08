@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, Expand, Play, X } from "lucide-react";
+import { safeMediaUrl } from "@/lib/sanitize";
 import type { Semester2DtpGalleryItem } from "@/types/portfolio";
 
 interface DtpGalleryProps {
@@ -59,53 +60,56 @@ export function DtpGallery({ items, title }: DtpGalleryProps) {
       ) : null}
 
       <div className="columns-1 sm:columns-2 lg:columns-3 gap-4 space-y-4">
-        {items.map((item, idx) => (
-          <button
-            key={`${item.src}-${idx}`}
-            type="button"
-            onClick={() => setSelectedIndex(idx)}
-            className="group relative block w-full break-inside-avoid overflow-hidden rounded-2xl border border-border bg-card/70 text-left backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-ring"
-          >
-            <div
-              className="relative w-full overflow-hidden bg-secondary/40"
-              style={{
-                aspectRatio: item.ratio ? String(item.ratio) : undefined,
-              }}
+        {items.map((item, idx) => {
+          const mediaSrc = safeMediaUrl(item.src);
+          return (
+            <button
+              key={`${item.src}-${idx}`}
+              type="button"
+              onClick={() => setSelectedIndex(idx)}
+              className="group relative block w-full break-inside-avoid overflow-hidden rounded-2xl border border-border bg-card/70 text-left backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-ring"
             >
-              {item.type === "video" ? (
-                <>
-                  <video
-                    src={item.src}
-                    muted
-                    loop
-                    playsInline
-                    preload="metadata"
+              <div
+                className="relative w-full overflow-hidden bg-secondary/40"
+                style={{
+                  aspectRatio: item.ratio ? String(item.ratio) : undefined,
+                }}
+              >
+                {item.type === "video" ? (
+                  <>
+                    <video
+                      src={mediaSrc}
+                      muted
+                      loop
+                      playsInline
+                      preload="metadata"
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 flex items-center justify-center bg-black/25 transition-colors group-hover:bg-black/35">
+                      <span className="flex h-12 w-12 items-center justify-center rounded-full border border-white/30 bg-black/60 text-white backdrop-blur-sm transition-transform group-hover:scale-110">
+                        <Play className="h-5 w-5 fill-current pl-0.5" />
+                      </span>
+                    </div>
+                  </>
+                ) : (
+                  <img
+                    src={mediaSrc}
+                    alt={item.label}
+                    loading="lazy"
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
-                  <div className="absolute inset-0 flex items-center justify-center bg-black/25 transition-colors group-hover:bg-black/35">
-                    <span className="flex h-12 w-12 items-center justify-center rounded-full border border-white/30 bg-black/60 text-white backdrop-blur-sm transition-transform group-hover:scale-110">
-                      <Play className="h-5 w-5 fill-current pl-0.5" />
-                    </span>
-                  </div>
-                </>
-              ) : (
-                <img
-                  src={item.src}
-                  alt={item.label}
-                  loading="lazy"
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-              )}
+                )}
 
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-black/75 via-black/30 to-transparent px-3.5 py-3 text-white">
-                <span className="text-xs font-semibold tracking-wide">
-                  {item.label}
-                </span>
-                <Expand className="h-3.5 w-3.5 opacity-80 transition-opacity group-hover:opacity-100" />
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-black/75 via-black/30 to-transparent px-3.5 py-3 text-white">
+                  <span className="text-xs font-semibold tracking-wide">
+                    {item.label}
+                  </span>
+                  <Expand className="h-3.5 w-3.5 opacity-80 transition-opacity group-hover:opacity-100" />
+                </div>
               </div>
-            </div>
-          </button>
-        ))}
+            </button>
+          );
+        })}
       </div>
 
       {activeItem && selectedIndex !== null ? (
@@ -143,7 +147,7 @@ export function DtpGallery({ items, title }: DtpGalleryProps) {
               {activeItem.type === "video" ? (
                 <video
                   key={activeItem.src}
-                  src={activeItem.src}
+                  src={safeMediaUrl(activeItem.src)}
                   controls
                   autoPlay
                   playsInline
@@ -151,7 +155,7 @@ export function DtpGallery({ items, title }: DtpGalleryProps) {
                 />
               ) : (
                 <img
-                  src={activeItem.src}
+                  src={safeMediaUrl(activeItem.src)}
                   alt={activeItem.label}
                   className="max-h-[72vh] w-auto max-w-full rounded-lg object-contain"
                 />

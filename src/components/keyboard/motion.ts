@@ -1,6 +1,6 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Euler, Quaternion } from "three";
+import { Euler, Matrix4, Quaternion, Vector3 } from "three";
 import type { ChibiSceneApi, Vec3 } from "@chibi3d/runtime";
 import type { KeyboardScene } from "./scene";
 
@@ -23,6 +23,23 @@ function sectionRotation(rotation: Vector, mobile: boolean): Vec3 {
   const legacy = new Quaternion().setFromEuler(new Euler(rotation.x, rotation.y, rotation.z));
   const euler = new Euler().setFromQuaternion(skills.multiply(reference).multiply(legacy));
   return [euler.x, euler.y, euler.z];
+}
+
+function contactRotation(mobile: boolean): Vector {
+  const camPos = new Vector3(-9, 9.6, 9);
+  const target = new Vector3(0, 0.6, 0);
+  const camDir = camPos.clone().sub(target).normalize();
+  const camRight = new Vector3(0, 1, 0).cross(camDir).normalize();
+  const camUp = camDir.clone().cross(camRight).normalize();
+
+  const basis = new Matrix4().makeBasis(camRight, camDir.clone().negate(), camUp);
+  const total = new Quaternion().setFromRotationMatrix(basis);
+
+  const skills = new Quaternion().setFromEuler(new Euler(0.119863065, 0.007200782, 0.119863065));
+  const reference = new Quaternion().setFromEuler(new Euler(0, mobile ? -Math.PI / 6 : -Math.PI / 12, 0));
+  const legacy = skills.multiply(reference).invert().multiply(total);
+  const euler = new Euler().setFromQuaternion(legacy);
+  return { x: euler.x, y: euler.y, z: euler.z };
 }
 
 /** GSAP animates host values; Chibi applies them through its public API. */
@@ -77,9 +94,9 @@ export function createKeyboardMotion(
     const mobile = window.innerWidth < 768;
     const fit = Math.min(1, window.innerWidth / window.innerHeight * 1.05);
     const [centerX, centerY, centerZ] = scene.document.camera.target;
-    const size = fit * (section === "hero" ? 0.8 : section === "contact" ? 0.75 : section === "skills" ? (mobile ? 0.88 : 1.05) : 0.95);
-    const right = !mobile && section === "hero" ? 2.5 : !mobile && section === "contact" ? 3.8 : 0;
-    const up = mobile && section === "hero" ? -1.8 : section === "contact" ? -0.8 : 0;
+    const size = fit * (section === "hero" ? 0.8 : section === "contact" ? (mobile ? 0.9 : 0.96) : section === "skills" ? (mobile ? 0.88 : 1.05) : 0.95);
+    const right = !mobile && section === "hero" ? 2.5 : !mobile && section === "contact" ? 3.4 : 0;
+    const up = mobile && section === "hero" ? -1.8 : section === "contact" ? (mobile ? -1.4 : -0.1) : 0;
     return {
       // The placement origin is the keyboard's geometry center, independent of its labels.
       position: {
@@ -88,7 +105,7 @@ export function createKeyboardMotion(
         z: centerZ + right / Math.sqrt(2) - up / Math.sqrt(6),
       },
       rotation: section === "contact"
-        ? { x: Math.PI, y: Math.PI / 6, z: 0 }
+        ? contactRotation(mobile)
         : section === "projects"
           ? { x: Math.PI, y: Math.PI / 3, z: Math.PI }
           : { x: 0, y: section === "skills" ? (mobile ? Math.PI / 6 : Math.PI / 12) : 0, z: 0 },
@@ -140,14 +157,6 @@ export function createKeyboardMotion(
     pending.push(gsap.delayedCall(catDelay + 0.6, () => {
       if (disposed || section !== next) return;
       kill(keyTweens);
-      if (next === "contact") {
-        // Keep the keyboard flipped upside down to display developer_card.json with a gentle yaw sway.
-        sectionTweens[1]?.kill();
-        loops.push(gsap.fromTo(rotation, { x: Math.PI, y: Math.PI / 6, z: 0 }, {
-          y: 0, duration: 5, repeat: -1, yoyo: true,
-          yoyoEase: true, ease: "power1.out", onUpdate: applyPose,
-        }));
-      }
       const keys = scene.keys.map((key, index) => ({ key, index, offset: keyOffsets[index] }));
       if (next === "contact") keys.sort(() => Math.random() - 0.5);
       keys.forEach(({ index: keyIndex, offset }, index) => {

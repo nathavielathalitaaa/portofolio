@@ -129,10 +129,7 @@ export default function KeyboardScene({ maxDpr }: { maxDpr: number }) {
   }), [input, scene, playSound, markActive, ready, isLoading, recordPress]);
 
   const onPointerEvent = useCallback((event: ScenePointerEvent) => {
-    if (
-      scene.developerCardNodeId &&
-      event.nodeId === scene.developerCardNodeId
-    ) {
+    if (scene.developerCardNodeIds.includes(event.nodeId)) {
       if (event.type === "pointerDown") {
         setCardOpen(true);
       }
@@ -148,7 +145,7 @@ export default function KeyboardScene({ maxDpr }: { maxDpr: number }) {
       case "pointerUp":
       case "pointerCancel": input.release(pointer); break;
     }
-  }, [input, scene.developerCardNodeId]);
+  }, [input, scene.developerCardNodeIds]);
   const onLoad = useCallback(() => {
     if (failed.current) return;
     setLoadVersion((version) => version + 1);

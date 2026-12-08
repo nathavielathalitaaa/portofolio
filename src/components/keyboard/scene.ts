@@ -39,7 +39,7 @@ export type KeyboardScene = {
   counter: CounterModel;
   counterId: string;
   columns: number;
-  developerCardNodeId: string | null;
+  developerCardNodeIds: string[];
 };
 
 // Geometry contract of assets/keyboard/keycaps.glb, in key-width units.
@@ -136,7 +136,7 @@ export function createKeyboardScene(
       visible: true, castShadow: true, receiveShadow: true, children: [], transform: transform(position, scale),
     }, layout);
   }
-  let developerCardNodeId: string | null = null;
+  const developerCardNodeIds: string[] = [];
   if (developerCard) {
     const cardWidth = (outerX - 0.14) * 2;
     const cardHeight = (outerZ - 0.14) * 2;
@@ -148,24 +148,83 @@ export function createKeyboardScene(
       hash: "developer-card",
       size: 0,
     };
-    const cardMaterial = material("Developer Card", {
+    const bezelMaterial = material("Developer Card Bezel", {
+      color: "#cbd5e1",
+      metalness: 0.9,
+      roughness: 0.14,
+      clearcoat: 1,
+      clearcoatRoughness: 0.06,
+    });
+    const slabMaterial = material("Developer Card Slab", {
+      color: "#0b1120",
+      roughness: 0.18,
+      clearcoat: 1,
+      clearcoatRoughness: 0.06,
+    });
+    const cardMaterial = material("Developer Card Face", {
       color: "#ffffff",
-      roughness: 0.75,
+      roughness: 0.14,
+      clearcoat: 1,
       transparent: true,
       maps: { map: cardId, normalMap: null, roughnessMap: null },
     });
-    developerCardNodeId = add(
+
+    const bezelNodeId = add(
       {
         id: newId("nd"),
-        name: "Developer Card",
+        name: "Developer Card Bezel",
+        type: "mesh",
+        materialId: bezelMaterial,
+        geometry: {
+          kind: "box",
+          params: {
+            width: cardWidth + 0.14,
+            height: 0.12,
+            depth: cardHeight + 0.14,
+          },
+        },
+        transform: transform([0, -0.06, 0]),
+        visible: true,
+        castShadow: true,
+        receiveShadow: true,
+        children: [],
+      },
+      layout
+    );
+    const slabNodeId = add(
+      {
+        id: newId("nd"),
+        name: "Developer Card Slab",
+        type: "mesh",
+        materialId: slabMaterial,
+        geometry: {
+          kind: "box",
+          params: {
+            width: cardWidth,
+            height: 0.15,
+            depth: cardHeight,
+          },
+        },
+        transform: transform([0, -0.08, 0]),
+        visible: true,
+        castShadow: true,
+        receiveShadow: true,
+        children: [],
+      },
+      layout
+    );
+    const faceNodeId = add(
+      {
+        id: newId("nd"),
+        name: "Developer Card Face",
         type: "mesh",
         materialId: cardMaterial,
         geometry: {
           kind: "plane",
-          params: { width: cardWidth, height: cardHeight },
+          params: { width: cardWidth - 0.04, height: cardHeight - 0.04 },
         },
         transform: {
-          ...transform([0, -0.004, 0]),
+          ...transform([0, -0.158, 0]),
           rotation: [Math.PI / 2, 0, 0],
         },
         visible: true,
@@ -175,6 +234,7 @@ export function createKeyboardScene(
       },
       layout
     );
+    developerCardNodeIds.push(bezelNodeId, slabNodeId, faceNodeId);
   }
   const labelsId = group("Skill labels", layout, [-outerX + KIT.pitch / 2, 1.15, -outerZ - 0.7]);
   doc.nodes[labelsId].visible = false;
@@ -246,10 +306,7 @@ export function createKeyboardScene(
     transform: transform([0, -5.336 * 289 / 457 / 2, 0], [5.336, 5.336 * 289 / 457, 1]),
     visible: frame === 0, castShadow: false, receiveShadow: false, children: [],
   }, catId)) as [string, string];
-  const pointerTargets = keys.map((k) => k.nodeId);
-  if (developerCardNodeId) {
-    pointerTargets.push(developerCardNodeId);
-  }
+  const pointerTargets = [...keys.map((k) => k.nodeId), ...developerCardNodeIds];
   return {
     document: doc,
     keys,
@@ -263,7 +320,7 @@ export function createKeyboardScene(
     counter,
     counterId,
     columns: cols,
-    developerCardNodeId,
+    developerCardNodeIds,
     pointerTargets,
   };
 }
@@ -288,22 +345,30 @@ function developerCardArtwork(card: DeveloperCardInfo, aspectRatio = 1.6): strin
   const link = esc(trunc(card.link, 32));
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
-  <rect x="6" y="6" width="${width - 12}" height="${height - 12}" rx="32" fill="#0f172a" stroke="#334155" stroke-width="4"/>
-  <circle cx="52" cy="48" r="10" fill="#ef4444"/>
-  <circle cx="86" cy="48" r="10" fill="#f59e0b"/>
-  <circle cx="120" cy="48" r="10" fill="#22c55e"/>
-  <text x="${width / 2}" y="55" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="22" text-anchor="middle">developer_card.json</text>
-  <line x1="20" y1="82" x2="${width - 20}" y2="82" stroke="#1e293b" stroke-width="2"/>
+  <defs>
+    <linearGradient id="cardGlow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.45"/>
+      <stop offset="50%" stop-color="#818cf8" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.45"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="${width - 12}" height="${height - 12}" rx="32" fill="#0b1120" stroke="url(#cardGlow)" stroke-width="3"/>
+  <rect x="14" y="14" width="${width - 28}" height="${height - 28}" rx="26" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+  <circle cx="56" cy="52" r="10" fill="#ef4444"/>
+  <circle cx="90" cy="52" r="10" fill="#f59e0b"/>
+  <circle cx="124" cy="52" r="10" fill="#22c55e"/>
+  <text x="${width / 2}" y="59" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="22" text-anchor="middle">developer_card.json</text>
+  <line x1="24" y1="86" x2="${width - 24}" y2="86" stroke="#1e293b" stroke-width="2"/>
   <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="27">
-    <text x="52" y="140" fill="#94a3b8">{</text>
-    <text x="90" y="198"><tspan fill="#38bdf8">"name"</tspan><tspan fill="#94a3b8">: </tspan><tspan fill="#4ade80">"${name}"</tspan><tspan fill="#94a3b8">,</tspan></text>
-    <text x="90" y="256"><tspan fill="#38bdf8">"title"</tspan><tspan fill="#94a3b8">: </tspan><tspan fill="#4ade80">"${title}"</tspan><tspan fill="#94a3b8">,</tspan></text>
-    <text x="90" y="314"><tspan fill="#38bdf8">"email"</tspan><tspan fill="#94a3b8">: </tspan><tspan fill="#4ade80">"${email}"</tspan><tspan fill="#94a3b8">,</tspan></text>
-    <text x="90" y="372"><tspan fill="#38bdf8">"wa"</tspan><tspan fill="#94a3b8">: </tspan><tspan fill="#4ade80">"${wa}"</tspan><tspan fill="#94a3b8">,</tspan></text>
-    <text x="90" y="430"><tspan fill="#38bdf8">"link"</tspan><tspan fill="#94a3b8">: </tspan><tspan fill="#4ade80">"${link}"</tspan></text>
-    <text x="52" y="488" fill="#94a3b8">}</text>
+    <text x="58" y="146" fill="#94a3b8">{</text>
+    <text x="96" y="204"><tspan fill="#38bdf8">"name"</tspan><tspan fill="#94a3b8">: </tspan><tspan fill="#4ade80">"${name}"</tspan><tspan fill="#94a3b8">,</tspan></text>
+    <text x="96" y="262"><tspan fill="#38bdf8">"title"</tspan><tspan fill="#94a3b8">: </tspan><tspan fill="#4ade80">"${title}"</tspan><tspan fill="#94a3b8">,</tspan></text>
+    <text x="96" y="320"><tspan fill="#38bdf8">"email"</tspan><tspan fill="#94a3b8">: </tspan><tspan fill="#4ade80">"${email}"</tspan><tspan fill="#94a3b8">,</tspan></text>
+    <text x="96" y="378"><tspan fill="#38bdf8">"wa"</tspan><tspan fill="#94a3b8">: </tspan><tspan fill="#4ade80">"${wa}"</tspan><tspan fill="#94a3b8">,</tspan></text>
+    <text x="96" y="436"><tspan fill="#38bdf8">"link"</tspan><tspan fill="#94a3b8">: </tspan><tspan fill="#4ade80">"${link}"</tspan></text>
+    <text x="58" y="494" fill="#94a3b8">}</text>
   </g>
-  <text x="${width / 2}" y="${height - 28}" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="20" text-anchor="middle">🔒 Tap card for Student ID</text>
+  <text x="${width / 2}" y="${height - 32}" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="20" text-anchor="middle">🔒 Tap card for Student ID</text>
 </svg>`;
   return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }

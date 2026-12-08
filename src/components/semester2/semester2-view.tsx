@@ -147,8 +147,8 @@ export function Semester2View() {
       />
 
       {/* Sticky Mini-Nav */}
-      <div className="sticky top-16 z-30 border-b border-border/70 bg-background/75 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
+      <div className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur-xl shadow-sm">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 py-2.5 pl-4 pr-36 sm:pl-6 sm:pr-44">
           <Link
             href="/"
             className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border bg-card/70 px-3 py-1 text-xs font-medium text-foreground transition-colors hover:bg-secondary"
@@ -165,7 +165,7 @@ export function Semester2View() {
               <a
                 key={item.id}
                 href={`#${item.id}`}
-                className="shrink-0 rounded-full px-3 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                className="shrink-0 rounded-full bg-secondary/50 px-3 py-1 text-xs font-medium text-foreground/85 transition-colors hover:bg-primary hover:text-primary-foreground"
               >
                 {item.label}
               </a>

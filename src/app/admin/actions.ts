@@ -1,6 +1,15 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import {
+  ExperienceSchema,
+  ProjectSchema,
+  Semester2SectionDataSchema,
+  Semester2SectionKeySchema,
+  SiteConfigSchema,
+  SkillSchema,
+} from "@/lib/sanitize";
 import {
   createSupabaseAdminClient,
   isSupabaseAdminConfigured,
@@ -28,40 +37,46 @@ function revalidatePortfolioPaths() {
 
 function getAdminDb() {
   if (!isSupabaseAdminConfigured()) {
-    throw new Error("Supabase admin credentials are not configured.");
+    throw new Error("Database service unavailable.");
   }
   return createSupabaseAdminClient();
 }
 
 export async function saveSiteConfig(config: SiteConfigRaw) {
   await requireAdminUser();
+  const parsed = SiteConfigSchema.safeParse(config);
+  if (!parsed.success) {
+    throw new Error("Invalid site configuration payload.");
+  }
+
+  const valid = parsed.data;
   const db = getAdminDb();
 
   const { error } = await db.from("site_config").upsert(
     {
       id: 1,
-      title: config.title,
-      author: config.author,
-      author_first_name: config.authorFirstName,
-      author_last_name: config.authorLastName,
-      tagline: config.tagline,
-      description_short: config.descriptionShort,
-      description_long: config.descriptionLong,
-      email: config.email,
-      site_url: config.siteUrl,
-      resume_url: config.resumeUrl,
-      semester1_url: config.semester1Url,
-      github_username: config.githubUsername,
-      github_repo: config.githubRepo,
-      social: config.social,
-      keywords: config.keywords,
+      title: valid.title,
+      author: valid.author,
+      author_first_name: valid.authorFirstName,
+      author_last_name: valid.authorLastName,
+      tagline: valid.tagline,
+      description_short: valid.descriptionShort,
+      description_long: valid.descriptionLong,
+      email: valid.email,
+      site_url: valid.siteUrl,
+      resume_url: valid.resumeUrl,
+      semester1_url: valid.semester1Url,
+      github_username: valid.githubUsername,
+      github_repo: valid.githubRepo,
+      social: valid.social,
+      keywords: valid.keywords,
       updated_at: new Date().toISOString(),
     },
     { onConflict: "id" }
   );
 
   if (error) {
-    throw new Error(error.message);
+    throw new Error("Failed to save site configuration.");
   }
 
   revalidatePortfolioPaths();
@@ -70,19 +85,25 @@ export async function saveSiteConfig(config: SiteConfigRaw) {
 
 export async function upsertSkill(skill: SkillRaw) {
   await requireAdminUser();
+  const parsed = SkillSchema.safeParse(skill);
+  if (!parsed.success) {
+    throw new Error("Invalid skill payload.");
+  }
+
+  const valid = parsed.data;
   const db = getAdminDb();
 
   const payload = {
-    ...(isUuid(skill.id) ? { id: skill.id } : {}),
-    slug: skill.slug.trim().toLowerCase(),
-    label: skill.label.trim(),
-    short_description: skill.shortDescription,
-    color: skill.color,
-    keyboard_color: skill.keyboardColor,
-    icon: skill.icon,
-    keyboard_icon: skill.keyboardIcon,
-    shortcut: skill.shortcut,
-    sort_order: skill.sortOrder,
+    ...(isUuid(valid.id) ? { id: valid.id } : {}),
+    slug: valid.slug,
+    label: valid.label,
+    short_description: valid.shortDescription,
+    color: valid.color,
+    keyboard_color: valid.keyboardColor,
+    icon: valid.icon,
+    keyboard_icon: valid.keyboardIcon,
+    shortcut: valid.shortcut,
+    sort_order: valid.sortOrder,
     updated_at: new Date().toISOString(),
   };
 
@@ -91,7 +112,7 @@ export async function upsertSkill(skill: SkillRaw) {
     .upsert(payload, { onConflict: "slug" });
 
   if (error) {
-    throw new Error(error.message);
+    throw new Error("Failed to save skill.");
   }
 
   revalidatePortfolioPaths();
@@ -100,15 +121,16 @@ export async function upsertSkill(skill: SkillRaw) {
 
 export async function deleteSkill(idOrSlug: string) {
   await requireAdminUser();
+  const target = z.string().trim().min(1).max(100).parse(idOrSlug);
   const db = getAdminDb();
 
-  const query = isUuid(idOrSlug)
-    ? db.from("skills").delete().eq("id", idOrSlug)
-    : db.from("skills").delete().eq("slug", idOrSlug);
+  const query = isUuid(target)
+    ? db.from("skills").delete().eq("id", target)
+    : db.from("skills").delete().eq("slug", target.toLowerCase());
 
   const { error } = await query;
   if (error) {
-    throw new Error(error.message);
+    throw new Error("Failed to delete skill.");
   }
 
   revalidatePortfolioPaths();
@@ -117,26 +139,32 @@ export async function deleteSkill(idOrSlug: string) {
 
 export async function upsertExperience(experience: ExperienceRaw) {
   await requireAdminUser();
+  const parsed = ExperienceSchema.safeParse(experience);
+  if (!parsed.success) {
+    throw new Error("Invalid experience payload.");
+  }
+
+  const valid = parsed.data;
   const db = getAdminDb();
 
   const payload = {
-    title: experience.title,
-    company: experience.company,
-    periods: experience.periods,
-    description: experience.description,
-    skill_slugs: experience.skillSlugs,
-    sort_order: experience.sortOrder,
+    title: valid.title,
+    company: valid.company,
+    periods: valid.periods,
+    description: valid.description,
+    skill_slugs: valid.skillSlugs,
+    sort_order: valid.sortOrder,
     updated_at: new Date().toISOString(),
   };
 
-  const { error } = isUuid(experience.id)
+  const { error } = isUuid(valid.id)
     ? await db
         .from("experiences")
-        .upsert({ id: experience.id, ...payload }, { onConflict: "id" })
+        .upsert({ id: valid.id, ...payload }, { onConflict: "id" })
     : await db.from("experiences").insert(payload);
 
   if (error) {
-    throw new Error(error.message);
+    throw new Error("Failed to save experience.");
   }
 
   revalidatePortfolioPaths();
@@ -145,11 +173,12 @@ export async function upsertExperience(experience: ExperienceRaw) {
 
 export async function deleteExperience(id: string) {
   await requireAdminUser();
+  const target = z.string().trim().min(1).max(100).parse(id);
   const db = getAdminDb();
 
-  const { error } = await db.from("experiences").delete().eq("id", id);
+  const { error } = await db.from("experiences").delete().eq("id", target);
   if (error) {
-    throw new Error(error.message);
+    throw new Error("Failed to delete experience.");
   }
 
   revalidatePortfolioPaths();
@@ -158,25 +187,31 @@ export async function deleteExperience(id: string) {
 
 export async function upsertProject(project: ProjectRaw) {
   await requireAdminUser();
+  const parsed = ProjectSchema.safeParse(project);
+  if (!parsed.success) {
+    throw new Error("Invalid project payload.");
+  }
+
+  const valid = parsed.data;
   const db = getAdminDb();
 
   const payload = {
-    ...(isUuid(project.id) ? { id: project.id } : {}),
-    slug: project.slug.trim().toLowerCase(),
-    title: project.title.trim(),
-    subtitle: project.subtitle,
-    category: project.category,
-    year: project.year,
-    role: project.role,
-    summary: project.summary,
-    details: project.details,
-    cover_image: project.coverImage,
-    gallery_images: project.galleryImages,
-    live_url: project.liveUrl,
-    github_url: project.githubUrl,
-    frontend_skills: project.frontendSkills,
-    backend_skills: project.backendSkills,
-    sort_order: project.sortOrder,
+    ...(isUuid(valid.id) ? { id: valid.id } : {}),
+    slug: valid.slug,
+    title: valid.title,
+    subtitle: valid.subtitle,
+    category: valid.category,
+    year: valid.year,
+    role: valid.role,
+    summary: valid.summary,
+    details: valid.details,
+    cover_image: valid.coverImage,
+    gallery_images: valid.galleryImages,
+    live_url: valid.liveUrl,
+    github_url: valid.githubUrl,
+    frontend_skills: valid.frontendSkills,
+    backend_skills: valid.backendSkills,
+    sort_order: valid.sortOrder,
     updated_at: new Date().toISOString(),
   };
 
@@ -185,7 +220,7 @@ export async function upsertProject(project: ProjectRaw) {
     .upsert(payload, { onConflict: "slug" });
 
   if (error) {
-    throw new Error(error.message);
+    throw new Error("Failed to save project.");
   }
 
   revalidatePortfolioPaths();
@@ -194,15 +229,16 @@ export async function upsertProject(project: ProjectRaw) {
 
 export async function deleteProject(idOrSlug: string) {
   await requireAdminUser();
+  const target = z.string().trim().min(1).max(100).parse(idOrSlug);
   const db = getAdminDb();
 
-  const query = isUuid(idOrSlug)
-    ? db.from("projects").delete().eq("id", idOrSlug)
-    : db.from("projects").delete().eq("slug", idOrSlug);
+  const query = isUuid(target)
+    ? db.from("projects").delete().eq("id", target)
+    : db.from("projects").delete().eq("slug", target.toLowerCase());
 
   const { error } = await query;
   if (error) {
-    throw new Error(error.message);
+    throw new Error("Failed to delete project.");
   }
 
   revalidatePortfolioPaths();
@@ -214,19 +250,26 @@ export async function saveSemester2Section(
   data: unknown
 ) {
   await requireAdminUser();
+
+  const parsedKey = Semester2SectionKeySchema.safeParse(sectionKey);
+  const parsedData = Semester2SectionDataSchema.safeParse(data);
+  if (!parsedKey.success || !parsedData.success) {
+    throw new Error("Invalid Semester 2 section payload.");
+  }
+
   const db = getAdminDb();
 
   const { error } = await db.from("semester2_sections").upsert(
     {
-      section_key: sectionKey,
-      data,
+      section_key: parsedKey.data,
+      data: parsedData.data,
       updated_at: new Date().toISOString(),
     },
     { onConflict: "section_key" }
   );
 
   if (error) {
-    throw new Error(error.message);
+    throw new Error("Failed to save Semester 2 section.");
   }
 
   revalidatePortfolioPaths();
@@ -235,15 +278,17 @@ export async function saveSemester2Section(
 
 export async function markMessageRead(id: string, isRead: boolean) {
   await requireAdminUser();
+  const target = z.string().trim().min(1).max(100).parse(id);
+  const readFlag = z.boolean().parse(isRead);
   const db = getAdminDb();
 
   const { error } = await db
     .from("contact_messages")
-    .update({ is_read: isRead })
-    .eq("id", id);
+    .update({ is_read: readFlag })
+    .eq("id", target);
 
   if (error) {
-    throw new Error(error.message);
+    throw new Error("Failed to update message status.");
   }
 
   revalidatePortfolioPaths();
@@ -252,11 +297,12 @@ export async function markMessageRead(id: string, isRead: boolean) {
 
 export async function deleteMessage(id: string) {
   await requireAdminUser();
+  const target = z.string().trim().min(1).max(100).parse(id);
   const db = getAdminDb();
 
-  const { error } = await db.from("contact_messages").delete().eq("id", id);
+  const { error } = await db.from("contact_messages").delete().eq("id", target);
   if (error) {
-    throw new Error(error.message);
+    throw new Error("Failed to delete message.");
   }
 
   revalidatePortfolioPaths();

@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { Resend } from "resend";
 import { z } from "zod";
 import { DEFAULT_PORTFOLIO_DATA } from "@/data/defaults";
+import { stripControlChars } from "@/lib/sanitize";
 import {
   createSupabaseAdminClient,
   isSupabaseAdminConfigured,
@@ -17,6 +18,9 @@ const ContactSchema = z.object({
 
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
 const RATE_LIMIT_MAX_REQUESTS = 5;
+const NO_STORE_HEADERS = {
+  "Cache-Control": "no-store",
+};
 
 function getClientIp(req: NextRequest): string {
   const forwardedFor = req.headers.get("x-forwarded-for");
@@ -35,20 +39,30 @@ export async function POST(req: NextRequest) {
   try {
     body = await req.json();
   } catch {
-    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+    return NextResponse.json(
+      { error: "Invalid JSON body" },
+      { status: 400, headers: NO_STORE_HEADERS }
+    );
   }
 
   const parsed = ContactSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
-      { error: "Validation failed", details: parsed.error.flatten() },
-      { status: 400 }
+      { error: "Validation failed" },
+      { status: 400, headers: NO_STORE_HEADERS }
     );
   }
 
-  const { fullName, email, message, website } = parsed.data;
-  if (website.trim().length > 0) {
-    return NextResponse.json({ error: "Invalid submission" }, { status: 400 });
+  const fullName = stripControlChars(parsed.data.fullName).trim();
+  const email = stripControlChars(parsed.data.email).trim();
+  const message = parsed.data.message.replace(/\r\n?/g, "\n").trim();
+  const website = parsed.data.website;
+
+  if (website.trim().length > 0 || fullName.length < 2 || message.length < 10) {
+    return NextResponse.json(
+      { error: "Invalid submission" },
+      { status: 400, headers: NO_STORE_HEADERS }
+    );
   }
 
   const ipHash = hashIp(getClientIp(req));
@@ -70,7 +84,7 @@ export async function POST(req: NextRequest) {
     if (!countError && (count ?? 0) >= RATE_LIMIT_MAX_REQUESTS) {
       return NextResponse.json(
         { error: "Too many requests. Please try again later." },
-        { status: 429 }
+        { status: 429, headers: NO_STORE_HEADERS }
       );
     }
 
@@ -87,7 +101,7 @@ export async function POST(req: NextRequest) {
     if (insertError) {
       return NextResponse.json(
         { error: "Failed to save message" },
-        { status: 500 }
+        { status: 500, headers: NO_STORE_HEADERS }
       );
     }
     persisted = true;
@@ -114,5 +128,8 @@ export async function POST(req: NextRequest) {
   }
 
   const mode = persisted || emailed ? "live" : "fallback";
-  return NextResponse.json({ ok: true, mode, persisted, emailed });
+  return NextResponse.json(
+    { ok: true, mode, persisted, emailed },
+    { headers: NO_STORE_HEADERS }
+  );
 }

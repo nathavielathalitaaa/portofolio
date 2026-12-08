@@ -10,22 +10,49 @@ import {
 } from "@/lib/supabase/server";
 
 const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
-const ALLOWED_VIDEO_MIMES = new Set(["video/mp4", "video/webm"]);
+const MIME_TO_EXTENSIONS: Record<string, string[]> = {
+  "image/jpeg": [".jpg", ".jpeg"],
+  "image/png": [".png"],
+  "image/webp": [".webp"],
+  "image/gif": [".gif"],
+  "image/svg+xml": [".svg"],
+  "image/avif": [".avif"],
+  "video/mp4": [".mp4"],
+  "video/webm": [".webm"],
+};
+
+const NO_STORE_HEADERS = {
+  "Cache-Control": "no-store",
+};
 
 function isAllowedMimeType(mime: string): boolean {
-  const normalized = mime.trim().toLowerCase();
-  return normalized.startsWith("image/") || ALLOWED_VIDEO_MIMES.has(normalized);
+  return Object.prototype.hasOwnProperty.call(
+    MIME_TO_EXTENSIONS,
+    mime.trim().toLowerCase()
+  );
 }
 
-const UploadRequestSchema = z.object({
-  filename: z.string().trim().min(1).max(200),
-  contentType: z
-    .string()
-    .trim()
-    .refine(isAllowedMimeType, "Only image/*, video/mp4, or video/webm allowed"),
-  size: z.number().int().positive().max(MAX_UPLOAD_BYTES),
-  folder: z.string().trim().optional().default("uploads"),
-});
+function hasMatchingExtension(filename: string, mime: string): boolean {
+  const allowedExts = MIME_TO_EXTENSIONS[mime.trim().toLowerCase()];
+  if (!allowedExts) return false;
+  const lowerName = filename.trim().toLowerCase();
+  return allowedExts.some((ext) => lowerName.endsWith(ext));
+}
+
+const UploadRequestSchema = z
+  .object({
+    filename: z.string().trim().min(1).max(200),
+    contentType: z
+      .string()
+      .trim()
+      .refine(isAllowedMimeType, "Disallowed file MIME type"),
+    size: z.number().int().positive().max(MAX_UPLOAD_BYTES),
+    folder: z.string().trim().optional().default("uploads"),
+  })
+  .refine((data) => hasMatchingExtension(data.filename, data.contentType), {
+    message: "File extension does not match contentType",
+    path: ["filename"],
+  });
 
 function sanitizeFilename(name: string): string {
   const base = name.split(/[/\\]/).pop() || "upload";
@@ -40,7 +67,10 @@ function sanitizeFolder(folder: string): string {
 export async function POST(req: NextRequest) {
   const supabase = await createSupabaseServerClient();
   if (!supabase) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json(
+      { error: "Unauthorized" },
+      { status: 401, headers: NO_STORE_HEADERS }
+    );
   }
 
   const {
@@ -49,19 +79,25 @@ export async function POST(req: NextRequest) {
   } = await supabase.auth.getUser();
 
   if (authError || !user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json(
+      { error: "Unauthorized" },
+      { status: 401, headers: NO_STORE_HEADERS }
+    );
   }
 
   try {
     assertAdminEmail(user.email, process.env.ADMIN_EMAIL);
   } catch {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    return NextResponse.json(
+      { error: "Forbidden" },
+      { status: 403, headers: NO_STORE_HEADERS }
+    );
   }
 
   if (!isSupabaseAdminConfigured()) {
     return NextResponse.json(
       { error: "Supabase Storage is not configured" },
-      { status: 503 }
+      { status: 503, headers: NO_STORE_HEADERS }
     );
   }
 
@@ -69,14 +105,17 @@ export async function POST(req: NextRequest) {
   try {
     body = await req.json();
   } catch {
-    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+    return NextResponse.json(
+      { error: "Invalid JSON body" },
+      { status: 400, headers: NO_STORE_HEADERS }
+    );
   }
 
   const parsed = UploadRequestSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
-      { error: "Invalid upload metadata", details: parsed.error.flatten() },
-      { status: 400 }
+      { error: "Invalid upload metadata" },
+      { status: 400, headers: NO_STORE_HEADERS }
     );
   }
 
@@ -91,8 +130,8 @@ export async function POST(req: NextRequest) {
 
   if (signError || !data) {
     return NextResponse.json(
-      { error: signError?.message || "Failed to create signed upload URL" },
-      { status: 500 }
+      { error: "Failed to create signed upload URL" },
+      { status: 500, headers: NO_STORE_HEADERS }
     );
   }
 
@@ -100,10 +139,13 @@ export async function POST(req: NextRequest) {
     data: { publicUrl },
   } = bucket.getPublicUrl(data.path);
 
-  return NextResponse.json({
-    signedUrl: data.signedUrl,
-    token: data.token,
-    path: data.path,
-    publicUrl,
-  });
+  return NextResponse.json(
+    {
+      signedUrl: data.signedUrl,
+      token: data.token,
+      path: data.path,
+      publicUrl,
+    },
+    { headers: NO_STORE_HEADERS }
+  );
 }

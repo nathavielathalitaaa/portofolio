@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import dynamic from "next/dynamic";
 import { ArrowUpRight } from "lucide-react";
 import { motion } from "motion/react";
 import { useTranslations } from "next-intl";
@@ -20,11 +19,6 @@ import ScrollingPreview from "../scrolling-preview";
 import SlideShow from "../slide-show";
 import { SectionHeader } from "./section-header";
 
-const DataCluster3D = dynamic(
-  () => import("@/components/three/data-cluster-3d"),
-  { ssr: false }
-);
-
 const ProjectsSection = () => {
   const { projects, skills } = usePortfolio();
   const t = useTranslations("Projects");
@@ -38,23 +32,12 @@ const ProjectsSection = () => {
   }, [skills]);
 
   return (
-    <SectionWrapper
-      id="projects"
-      className="relative overflow-hidden max-w-7xl mx-auto md:min-h-[130vh] px-4 py-20"
-    >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center opacity-60 dark:opacity-75"
-      >
-        <DataCluster3D className="h-full w-full" />
-      </div>
-      <div className="relative z-10">
-        <SectionHeader id="projects" title={t("title")} desc={t("subtitle")} />
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {projects.map((project) => (
-            <ProjectCard key={project.id} project={project} skillMap={skillMap} />
-          ))}
-        </div>
+    <SectionWrapper id="projects" className="max-w-7xl mx-auto md:min-h-[130vh] px-4 py-20">
+      <SectionHeader id="projects" title={t("title")} desc={t("subtitle")} />
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {projects.map((project) => (
+          <ProjectCard key={project.id} project={project} skillMap={skillMap} />
+        ))}
       </div>
     </SectionWrapper>
   );

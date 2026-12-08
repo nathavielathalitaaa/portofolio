@@ -94,9 +94,9 @@ export function createKeyboardMotion(
     const mobile = window.innerWidth < 768;
     const fit = Math.min(1, window.innerWidth / window.innerHeight * 1.05);
     const [centerX, centerY, centerZ] = scene.document.camera.target;
-    const size = fit * (section === "hero" ? 0.8 : section === "contact" ? (mobile ? 0.9 : 0.96) : section === "skills" ? (mobile ? 0.88 : 1.05) : 0.95);
-    const right = !mobile && section === "hero" ? 2.5 : !mobile && section === "contact" ? 3.4 : 0;
-    const up = mobile && section === "hero" ? -1.8 : section === "contact" ? (mobile ? -1.4 : -0.1) : 0;
+    const size = fit * (section === "hero" ? 0.8 : section === "contact" ? (mobile ? 0.78 : 0.84) : section === "skills" ? (mobile ? 0.88 : 1.05) : 0.95);
+    const right = !mobile && section === "hero" ? 2.5 : !mobile && section === "contact" ? 4.5 : 0;
+    const up = mobile && section === "hero" ? -1.8 : section === "contact" ? (mobile ? -2.2 : -0.35) : 0;
     return {
       // The placement origin is the keyboard's geometry center, independent of its labels.
       position: {

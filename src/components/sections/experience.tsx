@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo } from "react";
+import dynamic from "next/dynamic";
 import { motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { usePortfolio } from "@/contexts/portfolio-context";
@@ -12,6 +13,11 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import SectionWrapper from "../ui/section-wrapper";
 import { usePreloader } from "../preloader";
 import { SectionHeader } from "./section-header";
+
+const NeuralNetwork3D = dynamic(
+  () => import("@/components/three/neural-network-3d"),
+  { ssr: false }
+);
 
 const ExperienceSection = () => {
   const { experiences, skills } = usePortfolio();
@@ -28,9 +34,15 @@ const ExperienceSection = () => {
   return (
     <SectionWrapper
       id="experience"
-      className="flex flex-col items-center justify-center min-h-[120vh] py-20"
+      className="relative overflow-hidden flex flex-col items-center justify-center min-h-[120vh] py-20"
     >
-      <div className="w-full max-w-4xl px-4 md:px-8 mx-auto">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center opacity-65 dark:opacity-80"
+      >
+        <NeuralNetwork3D className="h-full w-full" />
+      </div>
+      <div className="relative z-10 w-full max-w-4xl px-4 md:px-8 mx-auto">
         <SectionHeader
           id="experience"
           title={t("title")}

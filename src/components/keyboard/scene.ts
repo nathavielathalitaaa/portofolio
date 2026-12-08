@@ -48,9 +48,21 @@ const KIT = {
   cutX: 3.189, cutZ: 2.053, halfW: 3.67448, halfD: 2.57744,
 };
 
+export type DeveloperCardInfo = {
+  name: string;
+  title: string;
+  email: string;
+  link: string;
+};
+
 export const KEYBOARD_MODEL_URL = "/assets/keyboard/keycaps.glb";
 
-export function createKeyboardScene(skills: readonly KeyboardSkill[], columns = 6, isDark = true): KeyboardScene {
+export function createKeyboardScene(
+  skills: readonly KeyboardSkill[],
+  columns = 6,
+  isDark = true,
+  developerCard?: DeveloperCardInfo
+): KeyboardScene {
   if (!skills.length || skills.length > 96) throw new RangeError("Choose between 1 and 96 keyboard skills");
   if (!Number.isInteger(columns) || columns < 1 || columns > 12) throw new RangeError("Keyboard columns must be between 1 and 12");
   if (new Set(skills.map((s) => s.name)).size !== skills.length) throw new Error("Keyboard skill names must be unique");
@@ -121,6 +133,48 @@ export function createKeyboardScene(skills: readonly KeyboardSkill[], columns = 
       id: newId("nd"), name, type: "mesh", geometry, materialId,
       visible: true, castShadow: true, receiveShadow: true, children: [], transform: transform(position, scale),
     }, layout);
+  }
+  if (developerCard) {
+    const cardId = newId("as");
+    doc.assets[cardId] = {
+      id: cardId,
+      kind: "texture",
+      name: developerCardArtwork(developerCard),
+      hash: "developer-card",
+      size: 0,
+    };
+    const cardMaterial = material("Developer Card", {
+      color: "#ffffff",
+      roughness: 0.75,
+      transparent: true,
+      maps: { map: cardId, normalMap: null, roughnessMap: null },
+    });
+    const cardWidth = Math.min(
+      (outerX - 0.25) * 1.8,
+      (outerZ - 0.25) * 1.8 * 1.6
+    );
+    const cardHeight = cardWidth / 1.6;
+    add(
+      {
+        id: newId("nd"),
+        name: "Developer Card",
+        type: "mesh",
+        materialId: cardMaterial,
+        geometry: {
+          kind: "plane",
+          params: { width: cardWidth, height: cardHeight },
+        },
+        transform: {
+          ...transform([0, -0.015, 0]),
+          rotation: [Math.PI / 2, 0, -Math.PI / 4],
+        },
+        visible: true,
+        castShadow: false,
+        receiveShadow: false,
+        children: [],
+      },
+      layout
+    );
   }
   const labelsId = group("Skill labels", layout, [-outerX + KIT.pitch / 2, 1.15, -outerZ - 0.7]);
   doc.nodes[labelsId].visible = false;
@@ -198,6 +252,37 @@ export function createKeyboardScene(skills: readonly KeyboardSkill[], columns = 
 
 export const resolveKeyboardAsset = async (asset: ChibiDocument["assets"][string]): Promise<string> =>
   asset.name === "keycaps.glb" ? KEYBOARD_MODEL_URL : asset.name;
+
+/** Rasterized by the texture loader, then rendered on the keyboard underside. */
+function developerCardArtwork(card: DeveloperCardInfo): string {
+  const esc = (s: string) =>
+    s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const trunc = (s: string, max: number) =>
+    s.length > max ? `${s.slice(0, max - 1)}…` : s;
+
+  const name = esc(trunc(card.name, 30));
+  const title = esc(trunc(card.title, 34));
+  const email = esc(trunc(card.email, 32));
+  const link = esc(trunc(card.link, 32));
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="640" viewBox="0 0 1024 640">
+  <rect x="8" y="8" width="1008" height="624" rx="36" fill="#0f172a" stroke="#334155" stroke-width="4"/>
+  <circle cx="56" cy="52" r="11" fill="#ef4444"/>
+  <circle cx="92" cy="52" r="11" fill="#f59e0b"/>
+  <circle cx="128" cy="52" r="11" fill="#22c55e"/>
+  <text x="512" y="60" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="24" text-anchor="middle">developer_card.json</text>
+  <line x1="24" y1="88" x2="1000" y2="88" stroke="#1e293b" stroke-width="2"/>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="30">
+    <text x="56" y="165" fill="#94a3b8">{</text>
+    <text x="96" y="240"><tspan fill="#38bdf8">"name"</tspan><tspan fill="#94a3b8">: </tspan><tspan fill="#4ade80">"${name}"</tspan><tspan fill="#94a3b8">,</tspan></text>
+    <text x="96" y="315"><tspan fill="#38bdf8">"title"</tspan><tspan fill="#94a3b8">: </tspan><tspan fill="#4ade80">"${title}"</tspan><tspan fill="#94a3b8">,</tspan></text>
+    <text x="96" y="390"><tspan fill="#38bdf8">"email"</tspan><tspan fill="#94a3b8">: </tspan><tspan fill="#4ade80">"${email}"</tspan><tspan fill="#94a3b8">,</tspan></text>
+    <text x="96" y="465"><tspan fill="#38bdf8">"link"</tspan><tspan fill="#94a3b8">: </tspan><tspan fill="#4ade80">"${link}"</tspan></text>
+    <text x="56" y="540" fill="#94a3b8">}</text>
+  </g>
+</svg>`;
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+}
 
 /** Rasterized by the texture loader, then rendered on a scene mesh. */
 function descriptionArtwork(text: string, fillColor = "#ffffff"): string {

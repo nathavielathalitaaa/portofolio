@@ -38,7 +38,7 @@ export default function KeyboardScene({ maxDpr }: { maxDpr: number }) {
   const playSound = useKeyboardSounds();
   const { resolvedTheme } = useTheme();
   const isDark = resolvedTheme !== "light";
-  const { skills: rawSkills } = usePortfolio();
+  const { config, skills: rawSkills } = usePortfolio();
   const sanitizedSkills = useMemo(() => sanitizeKeyboardSkills(rawSkills), [rawSkills]);
   const keyboardSkills = useMemo<KeyboardSkill[]>(
     () =>
@@ -55,7 +55,19 @@ export default function KeyboardScene({ maxDpr }: { maxDpr: number }) {
       })),
     [sanitizedSkills]
   );
-  const scene = useMemo(() => createKeyboardScene(keyboardSkills, 6, isDark), [keyboardSkills, isDark]);
+  const developerCard = useMemo(
+    () => ({
+      name: config.author,
+      title: config.tagline,
+      email: config.email,
+      link: config.siteUrl.replace(/^https?:\/\//, ""),
+    }),
+    [config.author, config.tagline, config.email, config.siteUrl]
+  );
+  const scene = useMemo(
+    () => createKeyboardScene(keyboardSkills, 6, isDark, developerCard),
+    [keyboardSkills, isDark, developerCard]
+  );
   const { settings: graphics, markActive } = useAdaptiveGraphics(ready && !isLoading);
   const { shadows, softShadows, ao, bloom, lighting } = graphics;
   const environment = useMemo(() => ({

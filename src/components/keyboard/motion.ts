@@ -87,9 +87,11 @@ export function createKeyboardMotion(
         y: centerY + up * Math.sqrt(2 / 3),
         z: centerZ + right / Math.sqrt(2) - up / Math.sqrt(6),
       },
-      rotation: section === "projects" || (mobile && section === "contact")
-        ? { x: Math.PI, y: Math.PI / 3, z: Math.PI }
-        : { x: 0, y: section === "skills" ? (mobile ? Math.PI / 6 : Math.PI / 12) : 0, z: 0 },
+      rotation: section === "contact"
+        ? { x: Math.PI, y: Math.PI / 12, z: 0 }
+        : section === "projects"
+          ? { x: Math.PI, y: Math.PI / 3, z: Math.PI }
+          : { x: 0, y: section === "skills" ? (mobile ? Math.PI / 6 : Math.PI / 12) : 0, z: 0 },
       scale: { x: size, y: size, z: size },
     };
   };
@@ -139,10 +141,10 @@ export function createKeyboardMotion(
       if (disposed || section !== next) return;
       kill(keyTweens);
       if (next === "contact") {
-        // The normalized mesh is already upright; retain only the teardown yaw.
+        // Keep the keyboard flipped upside down to display developer_card.json with a gentle yaw sway.
         sectionTweens[1]?.kill();
-        loops.push(gsap.fromTo(rotation, { x: 0, y: 0, z: 0 }, {
-          y: -Math.PI / 2, duration: 5, repeat: -1, yoyo: true,
+        loops.push(gsap.fromTo(rotation, { x: Math.PI, y: Math.PI / 12, z: 0 }, {
+          y: -Math.PI / 12, duration: 5, repeat: -1, yoyo: true,
           yoyoEase: true, ease: "power1.out", onUpdate: applyPose,
         }));
       }

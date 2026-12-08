@@ -2,6 +2,7 @@
 
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { ChibiScene, type ChibiSceneApi, type ScenePointerEvent, type RuntimeEvent } from "@chibi3d/runtime";
+import { useTheme } from "next-themes";
 import { usePortfolio } from "@/contexts/portfolio-context";
 import { safeHexColor, safeMediaUrl } from "@/lib/sanitize";
 import { setSceneStatus } from "@/lib/scene-health";
@@ -35,6 +36,8 @@ export default function KeyboardScene({ maxDpr }: { maxDpr: number }) {
   const [section, setSection] = useState<KeyboardSection>("hero");
   const [selected, setSelected] = useState<KeyboardSkill | null>(null);
   const playSound = useKeyboardSounds();
+  const { resolvedTheme } = useTheme();
+  const isDark = resolvedTheme !== "light";
   const { skills: rawSkills } = usePortfolio();
   const sanitizedSkills = useMemo(() => sanitizeKeyboardSkills(rawSkills), [rawSkills]);
   const keyboardSkills = useMemo<KeyboardSkill[]>(
@@ -52,7 +55,7 @@ export default function KeyboardScene({ maxDpr }: { maxDpr: number }) {
       })),
     [sanitizedSkills]
   );
-  const scene = useMemo(() => createKeyboardScene(keyboardSkills), [keyboardSkills]);
+  const scene = useMemo(() => createKeyboardScene(keyboardSkills, 6, isDark), [keyboardSkills, isDark]);
   const { settings: graphics, markActive } = useAdaptiveGraphics(ready && !isLoading);
   const { shadows, softShadows, ao, bloom, lighting } = graphics;
   const environment = useMemo(() => ({

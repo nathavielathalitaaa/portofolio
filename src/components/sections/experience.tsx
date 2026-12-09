@@ -204,25 +204,28 @@ const ExperienceCard = ({
     >
       <Card
         className={cn(
-          "group bg-card text-card-foreground border-border",
-          "hover:border-primary/20 transition-colors duration-300",
-          "shadow-sm hover:shadow-md"
+          "group bg-card/95 dark:bg-zinc-950/90 backdrop-blur-md text-card-foreground",
+          "border border-border/90 border-l-4 border-l-primary",
+          "hover:border-primary/40 transition-all duration-300",
+          "shadow-md hover:shadow-lg"
         )}
       >
         <CardHeader className="pb-3">
           <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
-            <div className="space-y-1">
-              <CardTitle className="text-xl font-bold tracking-tight">
-                {experience.title}
-              </CardTitle>
-              <div className="text-base font-medium text-muted-foreground">
+            <div className="space-y-1.5">
+              <div className="flex items-center gap-2.5">
+                <span className="inline-flex items-center justify-center rounded-md border border-primary/30 bg-primary/10 px-2 py-0.5 font-mono text-xs font-semibold text-primary">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <CardTitle className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+                  {experience.title}
+                </CardTitle>
+              </div>
+              <div className="text-sm sm:text-base font-semibold text-primary/90 dark:text-primary">
                 {experience.company}
               </div>
             </div>
-            <ol className="relative flex flex-col gap-2.5 md:items-end">
-              {experience.periods.length > 1 && (
-                <span className="absolute left-[3.5px] md:left-auto md:right-[3.5px] top-2 bottom-2 w-px bg-border" />
-              )}
+            <ol className="relative flex flex-wrap gap-2 md:flex-col md:items-end">
               {experience.periods.map((p, i) => {
                 const isPresent =
                   p.end.toLowerCase() === "present" ||
@@ -230,10 +233,7 @@ const ExperienceCard = ({
                 return (
                   <li
                     key={i}
-                    className={cn(
-                      "relative flex items-center gap-2.5 md:flex-row-reverse font-mono text-xs",
-                      isPresent ? "text-foreground" : "text-muted-foreground"
-                    )}
+                    className="inline-flex items-center gap-2 rounded-full border border-border bg-secondary/70 px-3 py-1 font-mono text-xs font-medium text-foreground/90"
                   >
                     <span className="relative flex size-2 shrink-0">
                       {isPresent && (
@@ -244,7 +244,7 @@ const ExperienceCard = ({
                           "relative size-2 rounded-full",
                           isPresent
                             ? "bg-emerald-500"
-                            : "border border-muted-foreground/50 bg-card"
+                            : "bg-muted-foreground/60"
                         )}
                       />
                     </span>
@@ -256,13 +256,13 @@ const ExperienceCard = ({
           </div>
         </CardHeader>
         <CardContent className="space-y-6">
-          <ul className="list-disc list-outside ml-4 space-y-2 text-base text-muted-foreground leading-relaxed">
+          <ul className="list-disc list-outside ml-4 space-y-2 text-sm sm:text-base text-foreground/85 leading-relaxed">
             {experience.description.map((point, i) => (
               <li key={i}>{point}</li>
             ))}
           </ul>
 
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
             <div className="flex flex-wrap gap-2">
               {experience.skillSlugs.map((slug) => {
                 const skill = skillMap.get(slug.toLowerCase());
@@ -271,14 +271,14 @@ const ExperienceCard = ({
                   <Badge
                     key={slug}
                     variant="outline"
-                    className="gap-1.5 text-xs font-normal text-muted-foreground bg-secondary/30 border-transparent"
+                    className="gap-1.5 text-xs font-medium text-foreground/90 bg-secondary/60 border-border/70"
                   >
                     {iconSrc && (
                       /* eslint-disable-next-line @next/next/no-img-element */
                       <img
                         src={iconSrc}
                         alt=""
-                        className="w-3.5 h-3.5 object-contain grayscale opacity-60 transition duration-300 group-hover:grayscale-0 group-hover:opacity-100"
+                        className="w-3.5 h-3.5 object-contain opacity-90 transition duration-300 group-hover:scale-110 group-hover:opacity-100"
                       />
                     )}
                     {skill?.label ?? slug}
@@ -288,13 +288,13 @@ const ExperienceCard = ({
             </div>
 
             {hasCredential && (
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex items-center gap-2.5 shrink-0">
                 {previewUrl && (
                   <button
                     type="button"
                     onClick={() => onOpenCredential(credentialHref, previewUrl)}
                     aria-label={viewCredentialLabel}
-                    className="h-9 w-14 overflow-hidden rounded border border-border bg-white/90 transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="h-10 w-16 overflow-hidden rounded-md border border-border bg-white shadow-sm transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
@@ -310,7 +310,7 @@ const ExperienceCard = ({
                   variant="outline"
                   size="sm"
                   onClick={() => onOpenCredential(credentialHref, previewUrl)}
-                  className="h-8 gap-1.5 text-xs"
+                  className="h-8 gap-1.5 text-xs font-medium border-border bg-secondary/70 hover:bg-primary hover:text-primary-foreground transition-colors"
                 >
                   <Award className="h-3.5 w-3.5" />
                   <span>{viewCredentialLabel} ↗</span>

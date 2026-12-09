@@ -164,4 +164,67 @@ describe("POST /api/admin/upload-url", () => {
     expect(data.token).toBe("signed-token-123");
     expect(data.publicUrl).toContain("portfolio-media");
   });
+
+  it("accepts PDF certificate uploads and infers MIME when browser sends octet-stream", async () => {
+    mockServerAuth.auth.getUser.mockResolvedValue({
+      data: { user: { email: "admin@nathaviela.dev" } },
+      error: null,
+    });
+
+    mockStorageBucket.createSignedUploadUrl.mockResolvedValue({
+      data: {
+        signedUrl: "https://example.supabase.co/storage/v1/upload/sign/pdf",
+        token: "pdf-token",
+        path: "certificates/123-cert.pdf",
+      },
+      error: null,
+    });
+
+    mockStorageBucket.getPublicUrl.mockReturnValue({
+      data: {
+        publicUrl:
+          "https://example.supabase.co/storage/v1/object/public/portfolio-media/certificates/123-cert.pdf",
+      },
+    });
+
+    const req = new NextRequest("http://localhost:3000/api/admin/upload-url", {
+      method: "POST",
+      body: JSON.stringify({
+        filename: "cert.pdf",
+        contentType: "application/octet-stream",
+        size: 512 * 1024,
+        folder: "certificates",
+      }),
+      headers: { "Content-Type": "application/json" },
+    });
+
+    const res = await POST(req);
+    const data = await res.json();
+
+    expect(res.status).toBe(200);
+    expect(data.token).toBe("pdf-token");
+  });
+
+  it("rejects mismatched extension vs contentType with specific 400 reason", async () => {
+    mockServerAuth.auth.getUser.mockResolvedValue({
+      data: { user: { email: "admin@nathaviela.dev" } },
+      error: null,
+    });
+
+    const req = new NextRequest("http://localhost:3000/api/admin/upload-url", {
+      method: "POST",
+      body: JSON.stringify({
+        filename: "photo.png",
+        contentType: "application/pdf",
+        size: 1024,
+      }),
+      headers: { "Content-Type": "application/json" },
+    });
+
+    const res = await POST(req);
+    const data = await res.json();
+
+    expect(res.status).toBe(400);
+    expect(data.error).toContain("File extension does not match contentType");
+  });
 });

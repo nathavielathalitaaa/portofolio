@@ -163,7 +163,7 @@ values (
   'portfolio-media',
   true,
   52428800,
-  array['image/*', 'video/mp4', 'video/webm']
+  array['image/*', 'video/mp4', 'video/webm', 'application/pdf']
 )
 on conflict (id) do update
 set

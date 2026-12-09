@@ -12,6 +12,7 @@ import {
 const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
 const MIME_TO_EXTENSIONS: Record<string, string[]> = {
   "image/jpeg": [".jpg", ".jpeg"],
+  "image/jpg": [".jpg", ".jpeg"],
   "image/png": [".png"],
   "image/webp": [".webp"],
   "image/gif": [".gif"],
@@ -19,7 +20,30 @@ const MIME_TO_EXTENSIONS: Record<string, string[]> = {
   "image/avif": [".avif"],
   "video/mp4": [".mp4"],
   "video/webm": [".webm"],
+  "application/pdf": [".pdf"],
 };
+
+const EXTENSION_TO_MIME: Record<string, string> = {
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".png": "image/png",
+  ".webp": "image/webp",
+  ".gif": "image/gif",
+  ".svg": "image/svg+xml",
+  ".avif": "image/avif",
+  ".mp4": "video/mp4",
+  ".webm": "video/webm",
+  ".pdf": "application/pdf",
+};
+
+function inferMimeFromFilename(filename: unknown): string | null {
+  if (typeof filename !== "string") return null;
+  const lower = filename.trim().toLowerCase();
+  for (const [ext, mime] of Object.entries(EXTENSION_TO_MIME)) {
+    if (lower.endsWith(ext)) return mime;
+  }
+  return null;
+}
 
 const NO_STORE_HEADERS = {
   "Cache-Control": "no-store",
@@ -111,10 +135,30 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const parsed = UploadRequestSchema.safeParse(body);
+  const normalizedBody =
+    body && typeof body === "object" && !Array.isArray(body)
+      ? (() => {
+          const rec = body as Record<string, unknown>;
+          const rawMime =
+            typeof rec.contentType === "string"
+              ? rec.contentType.trim().toLowerCase()
+              : "";
+          if (!rawMime || rawMime === "application/octet-stream") {
+            const inferred = inferMimeFromFilename(rec.filename);
+            if (inferred) {
+              return { ...rec, contentType: inferred };
+            }
+          }
+          return rec;
+        })()
+      : body;
+
+  const parsed = UploadRequestSchema.safeParse(normalizedBody);
   if (!parsed.success) {
     return NextResponse.json(
-      { error: "Invalid upload metadata" },
+      {
+        error: parsed.error.issues[0]?.message || "Invalid upload metadata",
+      },
       { status: 400, headers: NO_STORE_HEADERS }
     );
   }

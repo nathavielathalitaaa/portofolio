@@ -338,16 +338,93 @@ export const DEFAULT_PORTFOLIO_DATA: RawPortfolioData = {
         id: [
           "Mendalami Web Development full-stack, kecerdasan buatan (AI), basis data relasional, serta Jaringan Dasar (nilai tertinggi 92).",
           "Mengembangkan berbagai proyek nyata mulai dari sistem HRIS berbasis Laravel hingga aplikasi Computer Vision berbasis Python.",
-          "Aktif membangun budaya belajar terstruktur dan kolaborasi tim lintas peran (PM, Developer, UI/UX).",
+          "Aktif sebagai pengurus OSIS dan koordinator proyek tim lintas peran (PM, Developer, UI/UX).",
         ],
         en: [
           "Focused on full-stack Web Development, Artificial Intelligence, relational databases, and Basic Networking (top grade 92).",
           "Built production-oriented projects ranging from Laravel HRIS systems to Python Computer Vision applications.",
-          "Practiced structured cross-functional collaboration across PM, Developer, and UI/UX roles.",
+          "Active in Student Council (OSIS) and cross-functional team coordination across PM, Developer, and UI/UX roles.",
         ],
       },
       skillSlugs: ["laravel", "react", "python", "mysql"],
+      credentialUrl: "",
       sortOrder: 1,
+    },
+    {
+      id: "exp-sic-batch8",
+      title: {
+        id: "Samsung Innovation Campus Batch 8",
+        en: "Samsung Innovation Campus Batch 8",
+      },
+      company: {
+        id: "PT Samsung Electronics Indonesia",
+        en: "PT Samsung Electronics Indonesia",
+      },
+      periods: [{ start: "2026", end: "2026" }],
+      description: {
+        id: [
+          "Menyelesaikan pelatihan intensif pemrograman Python, dasar-dasar Artificial Intelligence, dan pengembangan solusi teknologi.",
+          "Membangun fondasi kuat dalam logika pemrograman, pengolahan data, dan penerapan AI terapan.",
+        ],
+        en: [
+          "Completed intensive training in Python programming, Artificial Intelligence fundamentals, and technology solution design.",
+          "Built a strong foundation in algorithmic logic, data processing, and applied AI engineering.",
+        ],
+      },
+      skillSlugs: ["python", "sklearn", "opencv"],
+      credentialUrl: "/assets/certificates/136_Nathaviela Thalita Kirana.pdf",
+      sortOrder: 2,
+    },
+    {
+      id: "exp-dicoding-ai",
+      title: {
+        id: "Belajar Dasar AI",
+        en: "AI Fundamentals (Belajar Dasar AI)",
+      },
+      company: {
+        id: "Dicoding Indonesia",
+        en: "Dicoding Indonesia",
+      },
+      periods: [{ start: "2026", end: "2026" }],
+      description: {
+        id: [
+          "Mempelajari konsep fundamental Artificial Intelligence, Machine Learning, Deep Learning, dan etika penerapan AI.",
+          "Lulus evaluasi pemahaman arsitektur AI modern untuk implementasi solusi berbasis data.",
+        ],
+        en: [
+          "Mastered core concepts of Artificial Intelligence, Machine Learning, Deep Learning, and responsible AI.",
+          "Passed evaluations on modern AI architectures for data-driven problem solving.",
+        ],
+      },
+      skillSlugs: ["python", "sklearn", "yolov8"],
+      credentialUrl:
+        "/assets/certificates/sertifikat_course_dicoding_Nathaviela Thalita Kirana.pdf",
+      sortOrder: 3,
+    },
+    {
+      id: "exp-schematics-its",
+      title: {
+        id: "Bootcamp Advance: Schematics ITS",
+        en: "Bootcamp Advance: Schematics ITS",
+      },
+      company: {
+        id: "Institut Teknologi Sepuluh Nopember (ITS)",
+        en: "Institut Teknologi Sepuluh Nopember (ITS)",
+      },
+      periods: [{ start: "2025", end: "2025" }],
+      description: {
+        id: [
+          "Mengikuti bootcamp pemrograman intensif bahasa Go dan problem solving algoritmik tingkat lanjut.",
+          "Mengasah kemampuan berpikir komputasional, struktur data, dan efisiensi algoritma.",
+        ],
+        en: [
+          "Completed intensive programming bootcamp covering Go language and advanced algorithmic problem solving.",
+          "Sharpened computational thinking, data structures, and algorithm optimization.",
+        ],
+      },
+      skillSlugs: ["ts", "python", "git"],
+      credentialUrl: "/assets/certificates/Nathaviela Thalita Kirana.pdf",
+      sortOrder: 4,
     },
     {
       id: "exp-compfest",
@@ -371,55 +448,139 @@ export const DEFAULT_PORTFOLIO_DATA: RawPortfolioData = {
         ],
       },
       skillSlugs: ["python", "sklearn", "fastapi"],
-      sortOrder: 2,
+      credentialUrl: "",
+      sortOrder: 5,
     },
     {
-      id: "exp-osis",
+      id: "exp-mia-2026",
       title: {
-        id: "Pengurus OSIS & Koordinator Proyek Tim",
-        en: "Student Council (OSIS) Officer & Team Project Coordinator",
+        id: "Web In Action (MIA 2026)",
+        en: "Web In Action (MIA 2026)",
       },
       company: {
-        id: "SMK Telkom Sidoarjo",
-        en: "SMK Telkom Sidoarjo",
-      },
-      periods: [{ start: "2024", end: "2025" }],
-      description: {
-        id: [
-          "Memimpin koordinasi komunikasi antar anggota tim pada proyek HRIS, SIMORA, dan SahabatBuku.",
-          "Menyelaraskan pembagian tugas antara project manager, developer, dan desainer UI/UX agar tenggat terpenuhi.",
-        ],
-        en: [
-          "Led team communication and task alignment across the HRIS, SIMORA, and SahabatBuku projects.",
-          "Coordinated workflows between project managers, developers, and UI/UX designers to meet milestones.",
-        ],
-      },
-      skillSlugs: ["git", "figma", "laravel", "nextjs"],
-      sortOrder: 3,
-    },
-    {
-      id: "exp-competitor",
-      title: {
-        id: "Kompetitor Nasional AI, Karya Tulis & Pemrograman",
-        en: "National Competitor — AI, Writing & Competitive Programming",
-      },
-      company: {
-        id: "7 Kompetisi Tingkat Nasional",
-        en: "7 National Competitions",
+        id: 'KSM Multimedia UPN "Veteran" Jakarta',
+        en: 'KSM Multimedia UPN "Veteran" Jakarta',
       },
       periods: [{ start: "2026", end: "2026" }],
       description: {
         id: [
-          "Berpartisipasi aktif di 7 kompetisi nasional meliputi AI Open Innovation Challenge, NEXUS IMPACT Essay, Halo Mentor BMC, CAT, Algoquest, dan Competitive Programming Universitas Pertamina.",
-          "Mengasah ketajaman logika algoritmik, riset AI terapan, serta penulisan karya ilmiah dan fiksi.",
+          "Berpartisipasi dalam kompetisi pengembangan web nasional Multimedia In Action (MIA) 2026.",
+          "Merancang dan mengimplementasikan solusi web interaktif yang responsif dengan pengalaman pengguna modern.",
         ],
         en: [
-          "Competed across 7 national events including AI Open Innovation Challenge, NEXUS IMPACT Essay, Halo Mentor BMC, CAT, Algoquest, and Universitas Pertamina Competitive Programming.",
-          "Sharpened algorithmic problem solving, applied AI research, and persuasive technical & creative writing.",
+          "Competed in the Multimedia In Action (MIA) 2026 national web development competition.",
+          "Designed and built responsive, interactive web solutions with modern user experience.",
         ],
       },
-      skillSlugs: ["python", "yolov8", "opencv", "ts"],
-      sortOrder: 4,
+      skillSlugs: ["react", "nextjs", "tailwind"],
+      credentialUrl:
+        "/assets/certificates/Nathaviela Thalita Kirana_Certificate_Multimedia In Action (MIA) 2026 .pdf",
+      sortOrder: 6,
+    },
+    {
+      id: "exp-brand-ui",
+      title: {
+        id: "BRAND UI 2026",
+        en: "BRAND UI 2026",
+      },
+      company: {
+        id: "Universitas Indonesia",
+        en: "Universitas Indonesia",
+      },
+      periods: [{ start: "2026", end: "2026" }],
+      description: {
+        id: [
+          "Berpartisipasi dalam kompetisi inovasi dan strategi merek tingkat nasional BRAND UI 2026.",
+          "Mengembangkan konsep nilai produk, riset audiens, dan presentasi solusi bisnis kreatif.",
+        ],
+        en: [
+          "Competed in BRAND UI 2026, a national brand strategy and innovation competition.",
+          "Developed product value propositions, audience research, and creative business pitches.",
+        ],
+      },
+      skillSlugs: ["figma", "nextjs"],
+      credentialUrl:
+        "/assets/certificates/Nathaviela Thalita Kirana_BRAND-UI.pdf",
+      sortOrder: 7,
+    },
+    {
+      id: "exp-sft-2026",
+      title: {
+        id: "Samsung Solve for Tomorrow — Design Thinking Workshop",
+        en: "Samsung Solve for Tomorrow — Design Thinking Workshop",
+      },
+      company: {
+        id: "PT Samsung Electronics Indonesia",
+        en: "PT Samsung Electronics Indonesia",
+      },
+      periods: [{ start: "2026", end: "2026" }],
+      description: {
+        id: [
+          "Mengikuti workshop Design Thinking untuk merumuskan inovasi teknologi yang berpusat pada manusia.",
+          "Melatih empati pengguna, perumusan masalah, ideasi cepat, dan validasi prototipe solusi.",
+        ],
+        en: [
+          "Completed the Design Thinking Workshop focused on human-centered technology innovation.",
+          "Practiced user empathy, problem framing, rapid ideation, and solution prototyping.",
+        ],
+      },
+      skillSlugs: ["figma", "python"],
+      credentialUrl:
+        "/assets/certificates/Sertifikat SFT 2026 - NATHAVIELA THALITA KIRANA.pdf",
+      sortOrder: 8,
+    },
+    {
+      id: "exp-jagoan-bmc",
+      title: {
+        id: "Jagoan Hosting Innovation & National BMC Competition",
+        en: "Jagoan Hosting Innovation & National BMC Competition",
+      },
+      company: {
+        id: "Jagoan Hosting & Halo Mentor Indonesia",
+        en: "Jagoan Hosting & Halo Mentor Indonesia",
+      },
+      periods: [{ start: "2026", end: "2026" }],
+      description: {
+        id: [
+          "Berkompetisi dalam Jagoan Hosting Innovation Competition serta National Business Model Canvas (BMC) Competition 2026.",
+          "Menggabungkan kelayakan teknis produk digital dengan model bisnis yang berkelanjutan.",
+        ],
+        en: [
+          "Competed in the Jagoan Hosting Innovation Competition and National Business Model Canvas (BMC) Competition 2026.",
+          "Combined technical product feasibility with sustainable business model design.",
+        ],
+      },
+      skillSlugs: ["laravel", "react", "figma"],
+      credentialUrl:
+        "/assets/certificates/Nathaviela Thalita Kirana-Jagoan Hosting.pdf",
+      sortOrder: 9,
+    },
+    {
+      id: "exp-writing-leadership",
+      title: {
+        id: "Karya Tulis Pilihan & Kepemimpinan Pelajar",
+        en: "Selected Writing & Student Leadership",
+      },
+      company: {
+        id: "NEXUS IMPACT · READERZEN · Telkom University Surabaya",
+        en: "NEXUS IMPACT · READERZEN · Telkom University Surabaya",
+      },
+      periods: [{ start: "2026", end: "2026" }],
+      description: {
+        id: [
+          "Meraih penghargaan Best Idea pada NEXUS IMPACT: National Youth Essay Competition 2026.",
+          'Berkontribusi sebagai Penulis Buku Antologi "Temaram" (READERZEN 2026).',
+          "Berpartisipasi dalam East Java Student Leader Summit 2026 di Telkom University Surabaya.",
+        ],
+        en: [
+          "Awarded Best Idea at NEXUS IMPACT: National Youth Essay Competition 2026.",
+          'Published contributor to the anthology book "Temaram" (READERZEN 2026).',
+          "Selected participant at the East Java Student Leader Summit 2026 hosted by Telkom University Surabaya.",
+        ],
+      },
+      skillSlugs: ["git", "figma"],
+      credentialUrl: "",
+      sortOrder: 10,
     },
   ],
   projects: [

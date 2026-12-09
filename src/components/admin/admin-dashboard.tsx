@@ -641,6 +641,7 @@ export function AdminDashboard({
                   periods: [{ start: "2026", end: "Present" }],
                   description: { id: [], en: [] },
                   skillSlugs: [],
+                  credentialUrl: "",
                   sortOrder: experiences.length + 1,
                 })
               }
@@ -731,6 +732,16 @@ export function AdminDashboard({
                   />
                 </div>
               </div>
+
+              <MediaUploader
+                label="Credential / Certificate URL (PDF or Image, optional)"
+                folder="certificates"
+                accept="image/*,application/pdf"
+                value={editingExp.credentialUrl ?? ""}
+                onChange={(credentialUrl) =>
+                  setEditingExp({ ...editingExp, credentialUrl })
+                }
+              />
 
               <div className="flex justify-end gap-2">
                 <button

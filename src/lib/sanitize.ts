@@ -156,6 +156,13 @@ export const ExperienceSchema = z.object({
     .max(10),
   description: LocalizedStringArraySchema,
   skillSlugs: z.array(z.string().transform(sanitizeSlug)).max(30),
+  credentialUrl: z
+    .string()
+    .trim()
+    .max(500)
+    .optional()
+    .default("")
+    .transform((val) => (val ? safeHref(val) : "")),
   sortOrder: z.number().int().min(0).max(9999),
 });
 

@@ -83,6 +83,7 @@ function mapExperiences(rows: DbRow[] | null): ExperienceRaw[] {
     skillSlugs: Array.isArray(row.skill_slugs)
       ? (row.skill_slugs as string[])
       : [],
+    credentialUrl: String(row.credential_url ?? ""),
     sortOrder: Number(row.sort_order ?? idx),
   }));
 }

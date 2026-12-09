@@ -23,12 +23,16 @@
     "title": "KEAHLIAN",
     "subtitle": "(petunjuk: tekan tombol pada keyboard 3D)",
     "hint": "Klik atau tekan tombol keyboard untuk melihat detail keahlian",
-    "mobileHint": "Ketuk tombol di keyboard 3D untuk menjelajahi stack teknologi"
+    "mobileHint": "Ketuk tombol di keyboard 3D untuk menjelajahi stack teknologi",
+    "trainingFoundation": "Didukung oleh pelatihan intensif pemrograman Python, Go, dasar AI, serta pengembangan konsep produk melalui Design Thinking."
   },
   "Experience": {
     "title": "PENGALAMAN",
     "subtitle": "Perjalanan belajar, organisasi, dan kompetisi",
-    "present": "Sekarang"
+    "present": "Sekarang",
+    "viewCredential": "Lihat Sertifikat",
+    "credentialModalTitle": "Sertifikat / Kredensial",
+    "openInNewTab": "Buka di Tab Baru"
   },
   "Projects": {
     "title": "PROYEK",

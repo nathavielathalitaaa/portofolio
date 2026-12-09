@@ -78,15 +78,43 @@ on conflict (slug) do update set
   updated_at = now();
 
 -- 3. Experiences (replace seed entries if empty)
-insert into public.experiences (title, company, periods, description, skill_slugs, sort_order)
+insert into public.experiences (title, company, periods, description, skill_slugs, credential_url, sort_order)
 select * from (values
   (
     '{"id":"Siswa SIJA (Sistem Informasi, Jaringan & Aplikasi)","en":"SIJA Student (Information Systems, Networking & Applications)"}'::jsonb,
     '{"id":"SMK Telkom Sidoarjo","en":"SMK Telkom Sidoarjo"}'::jsonb,
     '[{"start":"2024","end":"Present"}]'::jsonb,
-    '{"id":["Mendalami Web Development full-stack, kecerdasan buatan (AI), basis data relasional, serta Jaringan Dasar (nilai tertinggi 92).","Mengembangkan berbagai proyek nyata mulai dari sistem HRIS berbasis Laravel hingga aplikasi Computer Vision berbasis Python.","Aktif membangun budaya belajar terstruktur dan kolaborasi tim lintas peran (PM, Developer, UI/UX)."],"en":["Focused on full-stack Web Development, Artificial Intelligence, relational databases, and Basic Networking (top grade 92).","Built production-oriented projects ranging from Laravel HRIS systems to Python Computer Vision applications.","Practiced structured cross-functional collaboration across PM, Developer, and UI/UX roles."]}'::jsonb,
+    '{"id":["Mendalami Web Development full-stack, kecerdasan buatan (AI), basis data relasional, serta Jaringan Dasar (nilai tertinggi 92).","Mengembangkan berbagai proyek nyata mulai dari sistem HRIS berbasis Laravel hingga aplikasi Computer Vision berbasis Python.","Aktif sebagai pengurus OSIS dan koordinator proyek tim lintas peran (PM, Developer, UI/UX)."],"en":["Focused on full-stack Web Development, Artificial Intelligence, relational databases, and Basic Networking (top grade 92).","Built production-oriented projects ranging from Laravel HRIS systems to Python Computer Vision applications.","Active in Student Council (OSIS) and cross-functional team coordination across PM, Developer, and UI/UX roles."]}'::jsonb,
     array['laravel','react','python','mysql'],
+    '',
     1
+  ),
+  (
+    '{"id":"Samsung Innovation Campus Batch 8","en":"Samsung Innovation Campus Batch 8"}'::jsonb,
+    '{"id":"PT Samsung Electronics Indonesia","en":"PT Samsung Electronics Indonesia"}'::jsonb,
+    '[{"start":"2026","end":"2026"}]'::jsonb,
+    '{"id":["Menyelesaikan pelatihan intensif pemrograman Python, dasar-dasar Artificial Intelligence, dan pengembangan solusi teknologi.","Membangun fondasi kuat dalam logika pemrograman, pengolahan data, dan penerapan AI terapan."],"en":["Completed intensive training in Python programming, Artificial Intelligence fundamentals, and technology solution design.","Built a strong foundation in algorithmic logic, data processing, and applied AI engineering."]}'::jsonb,
+    array['python','sklearn','opencv'],
+    '/assets/certificates/136_Nathaviela Thalita Kirana.pdf',
+    2
+  ),
+  (
+    '{"id":"Belajar Dasar AI","en":"AI Fundamentals (Belajar Dasar AI)"}'::jsonb,
+    '{"id":"Dicoding Indonesia","en":"Dicoding Indonesia"}'::jsonb,
+    '[{"start":"2026","end":"2026"}]'::jsonb,
+    '{"id":["Mempelajari konsep fundamental Artificial Intelligence, Machine Learning, Deep Learning, dan etika penerapan AI.","Lulus evaluasi pemahaman arsitektur AI modern untuk implementasi solusi berbasis data."],"en":["Mastered core concepts of Artificial Intelligence, Machine Learning, Deep Learning, and responsible AI.","Passed evaluations on modern AI architectures for data-driven problem solving."]}'::jsonb,
+    array['python','sklearn','yolov8'],
+    '/assets/certificates/sertifikat_course_dicoding_Nathaviela Thalita Kirana.pdf',
+    3
+  ),
+  (
+    '{"id":"Bootcamp Advance: Schematics ITS","en":"Bootcamp Advance: Schematics ITS"}'::jsonb,
+    '{"id":"Institut Teknologi Sepuluh Nopember (ITS)","en":"Institut Teknologi Sepuluh Nopember (ITS)"}'::jsonb,
+    '[{"start":"2025","end":"2025"}]'::jsonb,
+    '{"id":["Mengikuti bootcamp pemrograman intensif bahasa Go dan problem solving algoritmik tingkat lanjut.","Mengasah kemampuan berpikir komputasional, struktur data, dan efisiensi algoritma."],"en":["Completed intensive programming bootcamp covering Go language and advanced algorithmic problem solving.","Sharpened computational thinking, data structures, and algorithm optimization."]}'::jsonb,
+    array['ts','python','git'],
+    '/assets/certificates/Nathaviela Thalita Kirana.pdf',
+    4
   ),
   (
     '{"id":"Peserta Data Science Academy","en":"Data Science Academy Participant"}'::jsonb,
@@ -94,25 +122,55 @@ select * from (values
     '[{"start":"2025","end":"2025"}]'::jsonb,
     '{"id":["Mengikuti program Data Science Academy yang diselenggarakan oleh COMPFEST Fakultas Ilmu Komputer UI.","Mempelajari eksplorasi data, pemodelan prediktif, feature importance, serta penyusunan insight berbasis data."],"en":["Completed the Data Science Academy organized by COMPFEST, Faculty of Computer Science, Universitas Indonesia.","Practiced exploratory data analysis, predictive modeling, feature importance, and data-driven storytelling."]}'::jsonb,
     array['python','sklearn','fastapi'],
-    2
+    '',
+    5
   ),
   (
-    '{"id":"Pengurus OSIS & Koordinator Proyek Tim","en":"Student Council (OSIS) Officer & Team Project Coordinator"}'::jsonb,
-    '{"id":"SMK Telkom Sidoarjo","en":"SMK Telkom Sidoarjo"}'::jsonb,
-    '[{"start":"2024","end":"2025"}]'::jsonb,
-    '{"id":["Memimpin koordinasi komunikasi antar anggota tim pada proyek HRIS, SIMORA, dan SahabatBuku.","Menyelaraskan pembagian tugas antara project manager, developer, dan desainer UI/UX agar tenggat terpenuhi."],"en":["Led team communication and task alignment across the HRIS, SIMORA, and SahabatBuku projects.","Coordinated workflows between project managers, developers, and UI/UX designers to meet milestones."]}'::jsonb,
-    array['git','figma','laravel','nextjs'],
-    3
-  ),
-  (
-    '{"id":"Kompetitor Nasional AI, Karya Tulis & Pemrograman","en":"National Competitor — AI, Writing & Competitive Programming"}'::jsonb,
-    '{"id":"7 Kompetisi Tingkat Nasional","en":"7 National Competitions"}'::jsonb,
+    '{"id":"Web In Action (MIA 2026)","en":"Web In Action (MIA 2026)"}'::jsonb,
+    '{"id":"KSM Multimedia UPN \"Veteran\" Jakarta","en":"KSM Multimedia UPN \"Veteran\" Jakarta"}'::jsonb,
     '[{"start":"2026","end":"2026"}]'::jsonb,
-    '{"id":["Berpartisipasi aktif di 7 kompetisi nasional meliputi AI Open Innovation Challenge, NEXUS IMPACT Essay, Halo Mentor BMC, CAT, Algoquest, dan Competitive Programming Universitas Pertamina.","Mengasah ketajaman logika algoritmik, riset AI terapan, serta penulisan karya ilmiah dan fiksi."],"en":["Competed across 7 national events including AI Open Innovation Challenge, NEXUS IMPACT Essay, Halo Mentor BMC, CAT, Algoquest, and Universitas Pertamina Competitive Programming.","Sharpened algorithmic problem solving, applied AI research, and persuasive technical & creative writing."]}'::jsonb,
-    array['python','yolov8','opencv','ts'],
-    4
+    '{"id":["Berpartisipasi dalam kompetisi pengembangan web nasional Multimedia In Action (MIA) 2026.","Merancang dan mengimplementasikan solusi web interaktif yang responsif dengan pengalaman pengguna modern."],"en":["Competed in the Multimedia In Action (MIA) 2026 national web development competition.","Designed and built responsive, interactive web solutions with modern user experience."]}'::jsonb,
+    array['react','nextjs','tailwind'],
+    '/assets/certificates/Nathaviela Thalita Kirana_Certificate_Multimedia In Action (MIA) 2026 .pdf',
+    6
+  ),
+  (
+    '{"id":"BRAND UI 2026","en":"BRAND UI 2026"}'::jsonb,
+    '{"id":"Universitas Indonesia","en":"Universitas Indonesia"}'::jsonb,
+    '[{"start":"2026","end":"2026"}]'::jsonb,
+    '{"id":["Berpartisipasi dalam kompetisi inovasi dan strategi merek tingkat nasional BRAND UI 2026.","Mengembangkan konsep nilai produk, riset audiens, dan presentasi solusi bisnis kreatif."],"en":["Competed in BRAND UI 2026, a national brand strategy and innovation competition.","Developed product value propositions, audience research, and creative business pitches."]}'::jsonb,
+    array['figma','nextjs'],
+    '/assets/certificates/Nathaviela Thalita Kirana_BRAND-UI.pdf',
+    7
+  ),
+  (
+    '{"id":"Samsung Solve for Tomorrow — Design Thinking Workshop","en":"Samsung Solve for Tomorrow — Design Thinking Workshop"}'::jsonb,
+    '{"id":"PT Samsung Electronics Indonesia","en":"PT Samsung Electronics Indonesia"}'::jsonb,
+    '[{"start":"2026","end":"2026"}]'::jsonb,
+    '{"id":["Mengikuti workshop Design Thinking untuk merumuskan inovasi teknologi yang berpusat pada manusia.","Melatih empati pengguna, perumusan masalah, ideasi cepat, dan validasi prototipe solusi."],"en":["Completed the Design Thinking Workshop focused on human-centered technology innovation.","Practiced user empathy, problem framing, rapid ideation, and solution prototyping."]}'::jsonb,
+    array['figma','python'],
+    '/assets/certificates/Sertifikat SFT 2026 - NATHAVIELA THALITA KIRANA.pdf',
+    8
+  ),
+  (
+    '{"id":"Jagoan Hosting Innovation & National BMC Competition","en":"Jagoan Hosting Innovation & National BMC Competition"}'::jsonb,
+    '{"id":"Jagoan Hosting & Halo Mentor Indonesia","en":"Jagoan Hosting & Halo Mentor Indonesia"}'::jsonb,
+    '[{"start":"2026","end":"2026"}]'::jsonb,
+    '{"id":["Berkompetisi dalam Jagoan Hosting Innovation Competition serta National Business Model Canvas (BMC) Competition 2026.","Menggabungkan kelayakan teknis produk digital dengan model bisnis yang berkelanjutan."],"en":["Competed in the Jagoan Hosting Innovation Competition and National Business Model Canvas (BMC) Competition 2026.","Combined technical product feasibility with sustainable business model design."]}'::jsonb,
+    array['laravel','react','figma'],
+    '/assets/certificates/Nathaviela Thalita Kirana-Jagoan Hosting.pdf',
+    9
+  ),
+  (
+    '{"id":"Karya Tulis Pilihan & Kepemimpinan Pelajar","en":"Selected Writing & Student Leadership"}'::jsonb,
+    '{"id":"NEXUS IMPACT · READERZEN · Telkom University Surabaya","en":"NEXUS IMPACT · READERZEN · Telkom University Surabaya"}'::jsonb,
+    '[{"start":"2026","end":"2026"}]'::jsonb,
+    '{"id":["Meraih penghargaan Best Idea pada NEXUS IMPACT: National Youth Essay Competition 2026.","Berkontribusi sebagai Penulis Buku Antologi \"Temaram\" (READERZEN 2026).","Berpartisipasi dalam East Java Student Leader Summit 2026 di Telkom University Surabaya."],"en":["Awarded Best Idea at NEXUS IMPACT: National Youth Essay Competition 2026.","Published contributor to the anthology book \"Temaram\" (READERZEN 2026).","Selected participant at the East Java Student Leader Summit 2026 hosted by Telkom University Surabaya."]}'::jsonb,
+    array['git','figma'],
+    '',
+    10
   )
-) as v(title, company, periods, description, skill_slugs, sort_order)
+) as v(title, company, periods, description, skill_slugs, credential_url, sort_order)
 where not exists (select 1 from public.experiences);
 
 -- 4. Projects (5 projects)

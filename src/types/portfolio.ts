@@ -86,6 +86,7 @@ export interface ExperienceRaw {
   periods: ExperiencePeriod[];
   description: Localized<string[]>;
   skillSlugs: string[];
+  credentialUrl?: string;
   sortOrder: number;
 }
 
@@ -96,6 +97,7 @@ export interface ExperienceLocalized {
   periods: ExperiencePeriod[];
   description: string[];
   skillSlugs: string[];
+  credentialUrl?: string;
   sortOrder: number;
 }
 

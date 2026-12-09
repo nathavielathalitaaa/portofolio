@@ -48,6 +48,7 @@ create table if not exists public.experiences (
   periods jsonb not null default '[]'::jsonb,
   description jsonb not null default '{"id":[],"en":[]}'::jsonb,
   skill_slugs text[] not null default '{}',
+  credential_url text default '',
   sort_order integer not null default 0,
   updated_at timestamptz not null default now()
 );

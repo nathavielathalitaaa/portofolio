@@ -23,12 +23,16 @@
     "title": "SKILLS",
     "subtitle": "(hint: press a key on the 3D keyboard)",
     "hint": "Click or press a key to inspect each technology",
-    "mobileHint": "Tap keys on the 3D keyboard to explore the tech stack"
+    "mobileHint": "Tap keys on the 3D keyboard to explore the tech stack",
+    "trainingFoundation": "Backed by intensive training in Python, Go, AI fundamentals, and product concept development through Design Thinking."
   },
   "Experience": {
     "title": "EXPERIENCE",
     "subtitle": "Academic journey, leadership, and national competitions",
-    "present": "Present"
+    "present": "Present",
+    "viewCredential": "View Credential",
+    "credentialModalTitle": "Certificate / Credential",
+    "openInNewTab": "Open in New Tab"
   },
   "Projects": {
     "title": "PROJECTS",

@@ -153,6 +153,7 @@ export async function upsertExperience(experience: ExperienceRaw) {
     periods: valid.periods,
     description: valid.description,
     skill_slugs: valid.skillSlugs,
+    credential_url: valid.credentialUrl,
     sort_order: valid.sortOrder,
     updated_at: new Date().toISOString(),
   };

@@ -649,11 +649,17 @@ export function AdminDashboard({
                           disabled={isPending}
                           onClick={() =>
                             runAction(async () => {
-                              await deleteSkill(skill.id);
+                              const targetId = skill.id || skill.slug;
+                              await deleteSkill(targetId);
                               setSkills((prev) =>
-                                prev.filter((item) => item.id !== skill.id)
+                                prev.filter(
+                                  (item) => (item.id || item.slug) !== targetId
+                                )
                               );
-                              if (editingSkill?.id === skill.id) {
+                              if (
+                                (editingSkill?.id || editingSkill?.slug) ===
+                                targetId
+                              ) {
                                 setEditingSkill(null);
                               }
                             }, "Skill berhasil dihapus.")
@@ -1168,11 +1174,17 @@ export function AdminDashboard({
                           disabled={isPending}
                           onClick={() =>
                             runAction(async () => {
-                              await deleteProject(project.id);
+                              const targetId = project.id || project.slug;
+                              await deleteProject(targetId);
                               setProjects((prev) =>
-                                prev.filter((item) => item.id !== project.id)
+                                prev.filter(
+                                  (item) => (item.id || item.slug) !== targetId
+                                )
                               );
-                              if (editingProject?.id === project.id) {
+                              if (
+                                (editingProject?.id || editingProject?.slug) ===
+                                targetId
+                              ) {
                                 setEditingProject(null);
                               }
                             }, "Proyek berhasil dihapus.")

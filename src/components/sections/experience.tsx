@@ -5,6 +5,7 @@ import { Award, ExternalLink } from "lucide-react";
 import { motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { usePortfolio } from "@/contexts/portfolio-context";
+import { formatExperiencePeriod } from "@/lib/i18n-utils";
 import { safeHref, safeMediaUrl } from "@/lib/sanitize";
 import { cn } from "@/lib/utils";
 import type { ExperienceLocalized, SkillLocalized } from "@/types/portfolio";
@@ -248,7 +249,7 @@ const ExperienceCard = ({
                         )}
                       />
                     </span>
-                    {p.start} - {isPresent ? presentLabel : p.end}
+                    {formatExperiencePeriod(p, presentLabel)}
                   </li>
                 );
               })}

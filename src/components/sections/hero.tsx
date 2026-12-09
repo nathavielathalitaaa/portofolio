@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { BookOpen, File } from "lucide-react";
+import { File, FolderKanban } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { SiGithub, SiInstagram, SiWhatsapp } from "react-icons/si";
 import { FaLinkedin } from "react-icons/fa6";
@@ -122,11 +122,11 @@ const HeroSection = () => {
 
             <div className="mt-8 flex flex-col gap-3 w-fit">
               <div className="flex flex-wrap gap-3">
-                <Link href="/semester-2" className="flex-1">
+                <Link href="#projects" className="flex-1">
                   <Box animate={!isLoading} delay={2}>
                     <Button className="flex items-center gap-2 w-full">
-                      <BookOpen size={18} />
-                      <span>{t("semester2Cta")}</span>
+                      <FolderKanban size={18} />
+                      <span>{t("projectsCta")}</span>
                     </Button>
                   </Box>
                 </Link>

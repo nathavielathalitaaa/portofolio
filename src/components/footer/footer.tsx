@@ -49,11 +49,6 @@ function Footer() {
             {t("semester1Link")}
           </Button>
         </a>
-        <Link href="/admin">
-          <Button variant="link" size="sm" className="text-xs text-muted-foreground">
-            {t("adminLink")}
-          </Button>
-        </Link>
       </nav>
     </footer>
   );

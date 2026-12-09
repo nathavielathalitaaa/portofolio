@@ -278,7 +278,10 @@ const ExperienceCard = ({
                       <img
                         src={iconSrc}
                         alt=""
-                        className="w-3.5 h-3.5 object-contain opacity-90 transition duration-300 group-hover:scale-110 group-hover:opacity-100"
+                        className={cn(
+                          "w-3.5 h-3.5 object-contain opacity-90 transition duration-300 group-hover:scale-110 group-hover:opacity-100",
+                          iconSrc.startsWith("/assets/keyboard/logos/") && "invert dark:invert-0"
+                        )}
                       />
                     )}
                     {skill?.label ?? slug}

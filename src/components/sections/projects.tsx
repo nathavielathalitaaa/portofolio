@@ -57,17 +57,22 @@ const ProjectCard = ({
     slugs.map((slug) => {
       const skill = skillMap.get(slug.toLowerCase());
       const label = skill?.label ?? slug;
-      const iconSrc = safeMediaUrl(
-        skill?.icon ?? `/assets/keyboard/logos/${slug.toLowerCase()}.svg`
-      );
+      const iconSrc =
+        safeMediaUrl(
+          skill?.icon ?? `/assets/keyboard/logos/${slug.toLowerCase()}.svg`
+        ) || "/assets/keyboard/logos/react.svg";
       return {
         title: label,
         icon: (
           /* eslint-disable-next-line @next/next/no-img-element */
           <img
-            src={iconSrc || "/assets/keyboard/logos/react.svg"}
+            src={iconSrc}
             alt={label}
-            className="h-full w-full object-contain"
+            className={`h-full w-full object-contain${
+              iconSrc.startsWith("/assets/keyboard/logos/")
+                ? " invert dark:invert-0"
+                : ""
+            }`}
           />
         ),
       };

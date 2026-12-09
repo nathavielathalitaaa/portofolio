@@ -16,6 +16,7 @@ import {
   Mail,
   MailOpen,
   Plus,
+  RefreshCw,
   Save,
   Trash2,
   User,
@@ -28,6 +29,7 @@ import {
   markMessageRead,
   saveSemester2Section,
   saveSiteConfig,
+  syncGithubProjects,
   upsertExperience,
   upsertProject,
   upsertSkill,
@@ -260,6 +262,7 @@ export function AdminDashboard({
     githubUrl: "",
     frontendSkills: [],
     backendSkills: [],
+    isPublished: true,
     sortOrder: projects.length + 1,
   });
 
@@ -1076,23 +1079,58 @@ export function AdminDashboard({
             <div className="grid gap-6 xl:grid-cols-12">
               {/* List */}
               <div className="space-y-3 xl:col-span-5">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-medium text-zinc-400">
                     Daftar Proyek ({projects.length})
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => setEditingProject(createEmptyProject())}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-sky-500 px-3 py-1.5 text-xs font-semibold text-zinc-950 hover:bg-sky-400"
-                  >
-                    <Plus className="h-3.5 w-3.5" />
-                    Tambah Proyek
-                  </button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={isPending}
+                      onClick={() =>
+                        startTransition(async () => {
+                          try {
+                            const res = await syncGithubProjects();
+                            if (res.drafts.length > 0) {
+                              setProjects((prev) => [...prev, ...res.drafts]);
+                            }
+                            notify(
+                              "success",
+                              res.importedCount > 0
+                                ? `${res.importedCount} repositori baru diimpor sebagai Draft.`
+                                : "Semua repositori GitHub sudah tersinkron."
+                            );
+                            router.refresh();
+                          } catch (err) {
+                            notify(
+                              "error",
+                              err instanceof Error
+                                ? err.message
+                                : "Gagal menyinkronkan repositori GitHub."
+                            );
+                          }
+                        })
+                      }
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-1.5 text-xs font-medium text-zinc-100 hover:bg-zinc-700 disabled:opacity-50"
+                    >
+                      <RefreshCw className={`h-3.5 w-3.5 ${isPending ? "animate-spin" : ""}`} />
+                      Sinkronkan dari GitHub
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setEditingProject(createEmptyProject())}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-sky-500 px-3 py-1.5 text-xs font-semibold text-zinc-950 hover:bg-sky-400"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                      Tambah Proyek
+                    </button>
+                  </div>
                 </div>
 
                 <div className="max-h-[680px] space-y-2 overflow-y-auto pr-1">
                   {projects.map((project) => {
                     const selected = editingProject?.slug === project.slug;
+                    const isPublished = project.isPublished !== false;
                     return (
                       <div
                         key={project.id || project.slug}
@@ -1107,9 +1145,20 @@ export function AdminDashboard({
                           onClick={() => setEditingProject(project)}
                           className="min-w-0 flex-1 text-left"
                         >
-                          <p className="truncate text-sm font-semibold text-white">
-                            {project.title}
-                          </p>
+                          <div className="flex items-center gap-2">
+                            <p className="truncate text-sm font-semibold text-white">
+                              {project.title}
+                            </p>
+                            <span
+                              className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
+                                isPublished
+                                  ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
+                                  : "border-amber-500/40 bg-amber-500/10 text-amber-300"
+                              }`}
+                            >
+                              {isPublished ? "Publik" : "Draft"}
+                            </span>
+                          </div>
                           <p className="truncate text-xs text-zinc-400">
                             {project.category.id} · {project.year}
                           </p>
@@ -1319,6 +1368,30 @@ export function AdminDashboard({
                           className={inputClass}
                         />
                       </div>
+                    </div>
+
+                    <div className="rounded-xl border border-zinc-800 bg-zinc-950/60 px-4 py-3">
+                      <label className="flex cursor-pointer items-center justify-between gap-3">
+                        <div>
+                          <span className="block text-sm font-medium text-white">
+                            Tampilkan di Halaman Publik
+                          </span>
+                          <span className="block text-xs text-zinc-400">
+                            Jika dinonaktifkan, proyek disimpan sebagai Draft dan tidak tampil ke pengunjung.
+                          </span>
+                        </div>
+                        <input
+                          type="checkbox"
+                          checked={editingProject.isPublished !== false}
+                          onChange={(e) =>
+                            setEditingProject({
+                              ...editingProject,
+                              isPublished: e.target.checked,
+                            })
+                          }
+                          className="h-4 w-4 rounded border-zinc-600 accent-sky-500"
+                        />
+                      </label>
                     </div>
 
                     <div className="flex justify-end gap-2 pt-2">

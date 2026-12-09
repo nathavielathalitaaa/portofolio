@@ -31,11 +31,16 @@ const ProjectsSection = () => {
     return map;
   }, [skills]);
 
+  const publishedProjects = useMemo(
+    () => projects.filter((project) => project.isPublished !== false),
+    [projects]
+  );
+
   return (
     <SectionWrapper id="projects" className="max-w-7xl mx-auto md:min-h-[130vh] px-4 py-20">
       <SectionHeader id="projects" title={t("title")} desc={t("subtitle")} />
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {projects.map((project) => (
+        {publishedProjects.map((project) => (
           <ProjectCard key={project.id} project={project} skillMap={skillMap} />
         ))}
       </div>

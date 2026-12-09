@@ -37,12 +37,17 @@ const SkillsSection = () => {
           : "w-full h-screen md:h-[150dvh] pointer-events-none"
       }
     >
-      <SectionHeader
-        id="skills"
-        title={t("title")}
-        desc={showGrid ? t("hint") : t("subtitle")}
-        className={showGrid ? "static mb-14" : undefined}
-      />
+      <div className={showGrid ? "mb-12" : "top-[70px] sticky mb-96"}>
+        <SectionHeader
+          id="skills"
+          title={t("title")}
+          desc={showGrid ? t("hint") : t("subtitle")}
+          className="static mb-2"
+        />
+        <p className="mx-auto max-w-2xl px-4 text-center text-xs sm:text-sm text-muted-foreground/80">
+          {t("trainingFoundation")}
+        </p>
+      </div>
       <ul
         className={
           showGrid

@@ -1,21 +1,38 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
+import { Award, ExternalLink } from "lucide-react";
 import { motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { usePortfolio } from "@/contexts/portfolio-context";
-import { safeMediaUrl } from "@/lib/sanitize";
+import { safeHref, safeMediaUrl } from "@/lib/sanitize";
 import { cn } from "@/lib/utils";
 import type { ExperienceLocalized, SkillLocalized } from "@/types/portfolio";
 import { Badge } from "../ui/badge";
+import { Button } from "../ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "../ui/dialog";
 import SectionWrapper from "../ui/section-wrapper";
 import { usePreloader } from "../preloader";
 import { SectionHeader } from "./section-header";
 
+interface ActiveCredential {
+  title: string;
+  company: string;
+  url: string;
+}
+
 const ExperienceSection = () => {
   const { experiences, skills } = usePortfolio();
   const t = useTranslations("Experience");
+  const [activeCredential, setActiveCredential] =
+    useState<ActiveCredential | null>(null);
 
   const skillMap = useMemo(() => {
     const map = new Map<string, SkillLocalized>();
@@ -24,6 +41,10 @@ const ExperienceSection = () => {
     }
     return map;
   }, [skills]);
+
+  const isPdf = Boolean(
+    activeCredential?.url.toLowerCase().split("?")[0].endsWith(".pdf")
+  );
 
   return (
     <SectionWrapper
@@ -48,11 +69,67 @@ const ExperienceSection = () => {
                 index={index}
                 skillMap={skillMap}
                 presentLabel={t("present")}
+                viewCredentialLabel={t("viewCredential")}
+                onOpenCredential={(url) =>
+                  setActiveCredential({
+                    title: exp.title,
+                    company: exp.company,
+                    url,
+                  })
+                }
               />
             </div>
           ))}
         </div>
       </div>
+
+      <Dialog
+        open={activeCredential !== null}
+        onOpenChange={(open) => !open && setActiveCredential(null)}
+      >
+        <DialogContent className="max-w-4xl z-[1200] bg-background/95 backdrop-blur-xl border-border">
+          <DialogHeader>
+            <DialogTitle className="font-display text-lg">
+              {activeCredential?.title ?? t("credentialModalTitle")}
+            </DialogTitle>
+            <DialogDescription>
+              {activeCredential?.company ?? t("credentialModalTitle")}
+            </DialogDescription>
+          </DialogHeader>
+
+          {activeCredential && (
+            <div className="space-y-4">
+              {isPdf ? (
+                <iframe
+                  src={safeHref(activeCredential.url)}
+                  title={activeCredential.title}
+                  className="w-full h-[65vh] rounded-lg border border-border bg-white"
+                />
+              ) : (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src={safeMediaUrl(activeCredential.url)}
+                  alt={activeCredential.title}
+                  className="max-h-[65vh] w-full rounded-lg object-contain mx-auto border border-border"
+                />
+              )}
+
+              <div className="flex justify-end">
+                <a
+                  href={safeHref(activeCredential.url)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <Button variant="outline" size="sm" className="gap-2">
+                    <ExternalLink className="h-3.5 w-3.5" />
+                    {t("openInNewTab")}
+                  </Button>
+                </a>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </SectionWrapper>
   );
 };
@@ -62,13 +139,21 @@ const ExperienceCard = ({
   index,
   skillMap,
   presentLabel,
+  viewCredentialLabel,
+  onOpenCredential,
 }: {
   experience: ExperienceLocalized;
   index: number;
   skillMap: Map<string, SkillLocalized>;
   presentLabel: string;
+  viewCredentialLabel: string;
+  onOpenCredential: (url: string) => void;
 }) => {
   const { isLoading } = usePreloader();
+  const credentialHref = experience.credentialUrl
+    ? safeHref(experience.credentialUrl)
+    : "#";
+  const hasCredential = credentialHref !== "#";
 
   return (
     <motion.div
@@ -142,28 +227,43 @@ const ExperienceCard = ({
             ))}
           </ul>
 
-          <div className="flex flex-wrap gap-2">
-            {experience.skillSlugs.map((slug) => {
-              const skill = skillMap.get(slug.toLowerCase());
-              const iconSrc = safeMediaUrl(skill?.icon);
-              return (
-                <Badge
-                  key={slug}
-                  variant="outline"
-                  className="gap-1.5 text-xs font-normal text-muted-foreground bg-secondary/30 border-transparent"
-                >
-                  {iconSrc && (
-                    /* eslint-disable-next-line @next/next/no-img-element */
-                    <img
-                      src={iconSrc}
-                      alt=""
-                      className="w-3.5 h-3.5 object-contain grayscale opacity-60 transition duration-300 group-hover:grayscale-0 group-hover:opacity-100"
-                    />
-                  )}
-                  {skill?.label ?? slug}
-                </Badge>
-              );
-            })}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap gap-2">
+              {experience.skillSlugs.map((slug) => {
+                const skill = skillMap.get(slug.toLowerCase());
+                const iconSrc = safeMediaUrl(skill?.icon);
+                return (
+                  <Badge
+                    key={slug}
+                    variant="outline"
+                    className="gap-1.5 text-xs font-normal text-muted-foreground bg-secondary/30 border-transparent"
+                  >
+                    {iconSrc && (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img
+                        src={iconSrc}
+                        alt=""
+                        className="w-3.5 h-3.5 object-contain grayscale opacity-60 transition duration-300 group-hover:grayscale-0 group-hover:opacity-100"
+                      />
+                    )}
+                    {skill?.label ?? slug}
+                  </Badge>
+                );
+              })}
+            </div>
+
+            {hasCredential && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => onOpenCredential(credentialHref)}
+                className="h-7 gap-1.5 text-xs shrink-0"
+              >
+                <Award className="h-3.5 w-3.5" />
+                <span>{viewCredentialLabel} ↗</span>
+              </Button>
+            )}
           </div>
         </CardContent>
       </Card>

@@ -8,7 +8,7 @@ export const DEFAULT_PORTFOLIO_DATA: RawPortfolioData = {
     },
     author: "Nathaviela Thalita Kirana",
     authorFirstName: "Nathaviela",
-    authorLastName: "Thalita",
+    authorLastName: "Thalita Kirana",
     tagline: {
       id: "AI Enthusiast & Web Developer",
       en: "AI Enthusiast & Web Developer",

@@ -15,7 +15,7 @@ values (
   '{"id":"Nathaviela Thalita Kirana | AI Enthusiast & Web Developer","en":"Nathaviela Thalita Kirana | AI Enthusiast & Web Developer"}'::jsonb,
   'Nathaviela Thalita Kirana',
   'Nathaviela',
-  'Thalita',
+  'Thalita Kirana',
   '{"id":"AI Enthusiast & Web Developer","en":"AI Enthusiast & Web Developer"}'::jsonb,
   '{"id":"Siswa SIJA di SMK Telkom Sidoarjo yang berfokus pada Web Development, Computer Vision, dan Machine Learning.","en":"SIJA student at SMK Telkom Sidoarjo focused on Web Development, Computer Vision, and Machine Learning."}'::jsonb,
   '{"id":"Jelajahi portofolio Nathaviela Thalita Kirana — membangun sistem web modern dengan Laravel, React, Next.js, serta solusi AI berbasis YOLOv8, FastAPI, dan Machine Learning.","en":"Explore the portfolio of Nathaviela Thalita Kirana — building modern web systems with Laravel, React, Next.js, and AI solutions powered by YOLOv8, FastAPI, and Machine Learning."}'::jsonb,

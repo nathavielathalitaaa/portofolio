@@ -169,7 +169,7 @@ export function mapGithubReposToDraftProjects(
     const { frontendSkills, backendSkills } = extractSkillSlugs(repo);
 
     drafts.push({
-      id: "",
+      id: `proj-gh-${slug}`,
       slug,
       title: repo.name,
       subtitle: {

@@ -147,7 +147,11 @@ export async function upsertSkill(skill: SkillRaw) {
 
 export async function deleteSkill(idOrSlug: string) {
   await requireAdminUser();
-  const target = z.string().trim().min(1).max(100).parse(idOrSlug);
+  const parsed = z.string().trim().min(1).max(100).safeParse(idOrSlug);
+  if (!parsed.success) {
+    throw new Error("ID item tidak valid.");
+  }
+  const target = parsed.data;
   const db = getAdminDb();
 
   const query = isUuid(target)
@@ -216,7 +220,11 @@ export async function upsertExperience(experience: ExperienceRaw) {
 
 export async function deleteExperience(id: string) {
   await requireAdminUser();
-  const target = z.string().trim().min(1).max(100).parse(id);
+  const parsed = z.string().trim().min(1).max(100).safeParse(id);
+  if (!parsed.success) {
+    throw new Error("ID item tidak valid.");
+  }
+  const target = parsed.data;
   const db = getAdminDb();
 
   const { error } = await db.from("experiences").delete().eq("id", target);
@@ -350,16 +358,21 @@ export async function syncGithubProjects(): Promise<{
       updated_at: new Date().toISOString(),
     };
 
-    let { error } = await db
+    let { data: inserted, error } = await db
       .from("projects")
-      .upsert(projectRow, { onConflict: "slug" });
+      .upsert(projectRow, { onConflict: "slug" })
+      .select("id")
+      .maybeSingle();
 
     if (isMissingColumnError(error)) {
       const { is_published: _omitted, ...legacyProjectRow } = projectRow;
       void _omitted;
       const retry = await db
         .from("projects")
-        .upsert(legacyProjectRow, { onConflict: "slug" });
+        .upsert(legacyProjectRow, { onConflict: "slug" })
+        .select("id")
+        .maybeSingle();
+      inserted = retry.data;
       error = retry.error;
     }
 
@@ -367,7 +380,10 @@ export async function syncGithubProjects(): Promise<{
       throw new Error("Failed to import GitHub repositories.");
     }
 
-    translatedDrafts.push(translated);
+    translatedDrafts.push({
+      ...translated,
+      id: inserted?.id || translated.slug,
+    });
   }
 
   revalidatePortfolioPaths();
@@ -380,7 +396,11 @@ export async function syncGithubProjects(): Promise<{
 
 export async function deleteProject(idOrSlug: string) {
   await requireAdminUser();
-  const target = z.string().trim().min(1).max(100).parse(idOrSlug);
+  const parsed = z.string().trim().min(1).max(100).safeParse(idOrSlug);
+  if (!parsed.success) {
+    throw new Error("ID item tidak valid.");
+  }
+  const target = parsed.data;
   const db = getAdminDb();
 
   const query = isUuid(target)
@@ -434,8 +454,13 @@ export async function saveSemester2Section(
 
 export async function markMessageRead(id: string, isRead: boolean) {
   await requireAdminUser();
-  const target = z.string().trim().min(1).max(100).parse(id);
-  const readFlag = z.boolean().parse(isRead);
+  const parsedId = z.string().trim().min(1).max(100).safeParse(id);
+  const parsedRead = z.boolean().safeParse(isRead);
+  if (!parsedId.success || !parsedRead.success) {
+    throw new Error("ID item tidak valid.");
+  }
+  const target = parsedId.data;
+  const readFlag = parsedRead.data;
   const db = getAdminDb();
 
   const { error } = await db
@@ -453,7 +478,11 @@ export async function markMessageRead(id: string, isRead: boolean) {
 
 export async function deleteMessage(id: string) {
   await requireAdminUser();
-  const target = z.string().trim().min(1).max(100).parse(id);
+  const parsed = z.string().trim().min(1).max(100).safeParse(id);
+  if (!parsed.success) {
+    throw new Error("ID item tidak valid.");
+  }
+  const target = parsed.data;
   const db = getAdminDb();
 
   const { error } = await db.from("contact_messages").delete().eq("id", target);

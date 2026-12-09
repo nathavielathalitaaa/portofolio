@@ -26,6 +26,30 @@ interface ActiveCredential {
   title: string;
   company: string;
   url: string;
+  previewUrl: string | null;
+}
+
+function getCertificatePreviewUrl(url: string): string | null {
+  const cleanUrl = url.split("?")[0].trim();
+  const lower = cleanUrl.toLowerCase();
+
+  if (
+    lower.endsWith(".png") ||
+    lower.endsWith(".jpg") ||
+    lower.endsWith(".jpeg") ||
+    lower.endsWith(".webp")
+  ) {
+    return safeMediaUrl(cleanUrl) || null;
+  }
+
+  if (cleanUrl.startsWith("/assets/certificates/") && lower.endsWith(".pdf")) {
+    const filenameWithoutExt = cleanUrl
+      .slice("/assets/certificates/".length)
+      .slice(0, -4);
+    return `/assets/certificates/previews/${filenameWithoutExt}.png`;
+  }
+
+  return null;
 }
 
 const ExperienceSection = () => {
@@ -70,11 +94,12 @@ const ExperienceSection = () => {
                 skillMap={skillMap}
                 presentLabel={t("present")}
                 viewCredentialLabel={t("viewCredential")}
-                onOpenCredential={(url) =>
+                onOpenCredential={(url, previewUrl) =>
                   setActiveCredential({
                     title: exp.title,
                     company: exp.company,
                     url,
+                    previewUrl,
                   })
                 }
               />
@@ -99,7 +124,14 @@ const ExperienceSection = () => {
 
           {activeCredential && (
             <div className="space-y-4">
-              {isPdf ? (
+              {activeCredential.previewUrl ? (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src={activeCredential.previewUrl}
+                  alt={activeCredential.title}
+                  className="max-h-[65vh] w-full rounded-lg object-contain mx-auto border border-border bg-white/5"
+                />
+              ) : isPdf ? (
                 <iframe
                   src={safeHref(activeCredential.url)}
                   title={activeCredential.title}
@@ -147,13 +179,16 @@ const ExperienceCard = ({
   skillMap: Map<string, SkillLocalized>;
   presentLabel: string;
   viewCredentialLabel: string;
-  onOpenCredential: (url: string) => void;
+  onOpenCredential: (url: string, previewUrl: string | null) => void;
 }) => {
   const { isLoading } = usePreloader();
   const credentialHref = experience.credentialUrl
     ? safeHref(experience.credentialUrl)
     : "#";
   const hasCredential = credentialHref !== "#";
+  const previewUrl = hasCredential
+    ? getCertificatePreviewUrl(credentialHref)
+    : null;
 
   return (
     <motion.div
@@ -253,16 +288,34 @@ const ExperienceCard = ({
             </div>
 
             {hasCredential && (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => onOpenCredential(credentialHref)}
-                className="h-7 gap-1.5 text-xs shrink-0"
-              >
-                <Award className="h-3.5 w-3.5" />
-                <span>{viewCredentialLabel} ↗</span>
-              </Button>
+              <div className="flex items-center gap-2 shrink-0">
+                {previewUrl && (
+                  <button
+                    type="button"
+                    onClick={() => onOpenCredential(credentialHref, previewUrl)}
+                    aria-label={viewCredentialLabel}
+                    className="h-9 w-14 overflow-hidden rounded border border-border bg-white/90 transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={previewUrl}
+                      alt=""
+                      loading="lazy"
+                      className="h-full w-full object-cover"
+                    />
+                  </button>
+                )}
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => onOpenCredential(credentialHref, previewUrl)}
+                  className="h-8 gap-1.5 text-xs"
+                >
+                  <Award className="h-3.5 w-3.5" />
+                  <span>{viewCredentialLabel} ↗</span>
+                </Button>
+              </div>
             )}
           </div>
         </CardContent>

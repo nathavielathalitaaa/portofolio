@@ -3,6 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import {
+  translateLocalizedList,
+  translateLocalizedText,
+  translateSemester2SectionData,
+} from "@/lib/auto-translate";
+import {
   ExperienceSchema,
   ProjectSchema,
   Semester2SectionDataSchema,
@@ -50,18 +55,27 @@ export async function saveSiteConfig(config: SiteConfigRaw) {
   }
 
   const valid = parsed.data;
+  const [title, tagline, descriptionShort, descriptionLong] = await Promise.all(
+    [
+      translateLocalizedText(valid.title),
+      translateLocalizedText(valid.tagline),
+      translateLocalizedText(valid.descriptionShort),
+      translateLocalizedText(valid.descriptionLong),
+    ]
+  );
+
   const db = getAdminDb();
 
   const { error } = await db.from("site_config").upsert(
     {
       id: 1,
-      title: valid.title,
+      title,
       author: valid.author,
       author_first_name: valid.authorFirstName,
       author_last_name: valid.authorLastName,
-      tagline: valid.tagline,
-      description_short: valid.descriptionShort,
-      description_long: valid.descriptionLong,
+      tagline,
+      description_short: descriptionShort,
+      description_long: descriptionLong,
       email: valid.email,
       site_url: valid.siteUrl,
       resume_url: valid.resumeUrl,
@@ -91,13 +105,14 @@ export async function upsertSkill(skill: SkillRaw) {
   }
 
   const valid = parsed.data;
+  const shortDescription = await translateLocalizedText(valid.shortDescription);
   const db = getAdminDb();
 
   const payload = {
     ...(isUuid(valid.id) ? { id: valid.id } : {}),
     slug: valid.slug,
     label: valid.label,
-    short_description: valid.shortDescription,
+    short_description: shortDescription,
     color: valid.color,
     keyboard_color: valid.keyboardColor,
     icon: valid.icon,
@@ -145,13 +160,18 @@ export async function upsertExperience(experience: ExperienceRaw) {
   }
 
   const valid = parsed.data;
+  const [title, company, description] = await Promise.all([
+    translateLocalizedText(valid.title),
+    translateLocalizedText(valid.company),
+    translateLocalizedList(valid.description),
+  ]);
   const db = getAdminDb();
 
   const payload = {
-    title: valid.title,
-    company: valid.company,
+    title,
+    company,
     periods: valid.periods,
-    description: valid.description,
+    description,
     skill_slugs: valid.skillSlugs,
     credential_url: valid.credentialUrl,
     sort_order: valid.sortOrder,
@@ -194,18 +214,25 @@ export async function upsertProject(project: ProjectRaw) {
   }
 
   const valid = parsed.data;
+  const [subtitle, category, role, summary, details] = await Promise.all([
+    translateLocalizedText(valid.subtitle),
+    translateLocalizedText(valid.category),
+    translateLocalizedText(valid.role),
+    translateLocalizedText(valid.summary),
+    translateLocalizedList(valid.details),
+  ]);
   const db = getAdminDb();
 
   const payload = {
     ...(isUuid(valid.id) ? { id: valid.id } : {}),
     slug: valid.slug,
     title: valid.title,
-    subtitle: valid.subtitle,
-    category: valid.category,
+    subtitle,
+    category,
     year: valid.year,
-    role: valid.role,
-    summary: valid.summary,
-    details: valid.details,
+    role,
+    summary,
+    details,
     cover_image: valid.coverImage,
     gallery_images: valid.galleryImages,
     live_url: valid.liveUrl,
@@ -258,12 +285,17 @@ export async function saveSemester2Section(
     throw new Error("Invalid Semester 2 section payload.");
   }
 
+  const translatedData = await translateSemester2SectionData(
+    parsedKey.data,
+    parsedData.data
+  );
+
   const db = getAdminDb();
 
   const { error } = await db.from("semester2_sections").upsert(
     {
       section_key: parsedKey.data,
-      data: parsedData.data,
+      data: translatedData,
       updated_at: new Date().toISOString(),
     },
     { onConflict: "section_key" }

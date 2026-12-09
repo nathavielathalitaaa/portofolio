@@ -3,7 +3,6 @@
 import { FormEvent, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
 import { AlertTriangle, ArrowLeft, Lock } from "lucide-react";
 import {
   createSupabaseBrowserClient,
@@ -11,7 +10,6 @@ import {
 } from "@/lib/supabase/client";
 
 export default function AdminLoginPage() {
-  const t = useTranslations("Admin");
   const router = useRouter();
   const isConfigured = isSupabasePublicConfigured();
 
@@ -35,15 +33,15 @@ export default function AdminLoginPage() {
       });
 
       if (signInError) {
-        setError(signInError.message);
+        setError("Email atau kata sandi salah. Silakan coba lagi.");
         setLoading(false);
         return;
       }
 
       router.push("/admin");
       router.refresh();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to sign in");
+    } catch {
+      setError("Gagal masuk. Silakan coba lagi.");
       setLoading(false);
     }
   }
@@ -57,23 +55,30 @@ export default function AdminLoginPage() {
             className="inline-flex items-center gap-2 text-xs font-medium text-zinc-400 transition hover:text-zinc-100"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            {t("viewSite")}
+            Kembali ke Portofolio
           </Link>
           <span className="inline-flex items-center gap-1.5 rounded-full border border-zinc-700 bg-zinc-800/70 px-2.5 py-1 text-xs text-zinc-300">
             <Lock className="h-3 w-3" />
-            CMS
+            Panel Admin
           </span>
         </div>
 
         <h1 className="text-2xl font-bold tracking-tight text-white">
-          {t("loginTitle")}
+          Masuk Panel Admin
         </h1>
-        <p className="mt-2 text-sm text-zinc-400">{t("loginSubtitle")}</p>
+        <p className="mt-2 text-sm text-zinc-400">
+          Kelola profil, skill 3D, pengalaman, proyek, dan Refleksi Semester 2.
+          Terjemahan Bahasa Inggris diperbarui otomatis saat disimpan.
+        </p>
 
         {!isConfigured && (
           <div className="mt-5 flex items-start gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-xs leading-relaxed text-amber-200">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
-            <p>{t("setupWarning")}</p>
+            <p>
+              Supabase belum dikonfigurasi. Tambahkan NEXT_PUBLIC_SUPABASE_URL,
+              NEXT_PUBLIC_SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY, dan
+              ADMIN_EMAIL di .env.local atau Vercel.
+            </p>
           </div>
         )}
 
@@ -83,7 +88,7 @@ export default function AdminLoginPage() {
               htmlFor="admin-email"
               className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-zinc-400"
             >
-              {t("email")}
+              Email Admin
             </label>
             <input
               id="admin-email"
@@ -103,7 +108,7 @@ export default function AdminLoginPage() {
               htmlFor="admin-password"
               className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-zinc-400"
             >
-              {t("password")}
+              Kata Sandi
             </label>
             <input
               id="admin-password"
@@ -129,7 +134,7 @@ export default function AdminLoginPage() {
             disabled={!isConfigured || loading}
             className="w-full rounded-lg bg-sky-500 px-4 py-2.5 text-sm font-semibold text-zinc-950 transition hover:bg-sky-400 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {loading ? t("signingIn") : t("signIn")}
+            {loading ? "Memverifikasi..." : "Masuk"}
           </button>
         </form>
       </div>

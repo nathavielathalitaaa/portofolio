@@ -15,6 +15,22 @@ export function normalizeLocale(raw?: string | null): Locale {
   return "id";
 }
 
+export function formatExperiencePeriod(
+  period: { start: string; end: string },
+  presentLabel: string
+): string {
+  const start = period.start.trim();
+  const rawEnd = period.end.trim();
+  if (!rawEnd) return start;
+  if (rawEnd.toLowerCase() === "present") {
+    return `${start} - ${presentLabel}`;
+  }
+  if (start === rawEnd) {
+    return start;
+  }
+  return `${start} - ${rawEnd}`;
+}
+
 function isLocalizedObject<T>(value: unknown): value is Localized<T> {
   return (
     typeof value === "object" &&

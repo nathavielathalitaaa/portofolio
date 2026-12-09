@@ -250,18 +250,18 @@ values
   (
     'sahabatbuku',
     'SahabatBuku',
-    '{"id":"AI Profiling untuk Pendampingan Belajar Siswa SMA/Sederajat","en":"AI Profiling for Personalized High School Learning Assistance"}'::jsonb,
+    '{"id":"AI-Assisted Learning Platform","en":"AI-Assisted Learning Platform"}'::jsonb,
     '{"id":"Artificial Intelligence / EdTech","en":"Artificial Intelligence / EdTech"}'::jsonb,
     '2026',
     '{"id":"AI / Product Development","en":"AI / Product Development"}'::jsonb,
-    '{"id":"Platform EdTech berbasis AI profiling yang memahami karakteristik dan kebutuhan belajar siswa SMA/sederajat untuk memberikan pendampingan personal berlandaskan buku resmi Kementerian.","en":"AI-powered EdTech platform using student learning profiling to deliver personalized study guidance grounded in official Ministry textbooks."}'::jsonb,
-    '{"id":["AI profiling untuk mengidentifikasi karakteristik dan kebutuhan belajar masing-masing siswa.","Berbasis materi dari buku resmi Kementerian untuk siswa SMA/sederajat.","Menggabungkan kecerdasan buatan dengan pendekatan personalized learning.","Dibangun menggunakan Laravel, PHP, JavaScript, dan Tailwind CSS."],"en":["AI profiling to identify each student''s learning style and needs.","Grounded in official Ministry textbooks for high school students.","Combines artificial intelligence with personalized learning pathways.","Built with Laravel, PHP, JavaScript, and Tailwind CSS."]}'::jsonb,
+    '{"id":"Platform pembelajaran berbasis web yang menyediakan pendampingan belajar dan pembuatan latihan soal melalui integrasi Open API. Memanfaatkan sumber belajar Sistem Isyarat Bahasa Indonesia (SIBI) untuk mendukung akses materi pembelajaran yang lebih interaktif.","en":"Web-based learning platform providing study assistance and practice question generation via Open API integration. Utilizes Indonesian Sign Language (SIBI) learning resources to support more interactive access to study materials."}'::jsonb,
+    '{"id":["Integrasi Open API untuk pembuatan latihan soal dan pendampingan belajar secara dinamis.","Memanfaatkan sumber belajar Sistem Isyarat Bahasa Indonesia (SIBI) untuk akses materi pembelajaran yang lebih interaktif.","Menyediakan alur pendampingan belajar berbasis web yang terstruktur.","Dibangun menggunakan Laravel, PHP, MySQL, dan Open API."],"en":["Open API integration for dynamic practice question generation and study assistance.","Utilizes Indonesian Sign Language (SIBI) learning resources for more interactive study access.","Provides a structured web-based learning workflow.","Built with Laravel, PHP, MySQL, and Open API."]}'::jsonb,
     '/assets/SAHABATBUKU.png',
     array['/assets/SAHABATBUKU.png'],
     '',
     'https://github.com/lhohelhe/MyProject',
     array['js','tailwind'],
-    array['laravel','php','python'],
+    array['laravel','php','mysql'],
     5
   )
 on conflict (slug) do update set

@@ -1029,7 +1029,7 @@ export function AdminDashboard({
                     <MediaUploader
                       label="Sertifikat / Kredensial (PDF atau Gambar, Opsional)"
                       folder="certificates"
-                      accept="image/*,application/pdf"
+                      accept="application/pdf,image/*,.pdf"
                       value={editingExp.credentialUrl ?? ""}
                       onChange={(credentialUrl) =>
                         setEditingExp({ ...editingExp, credentialUrl })

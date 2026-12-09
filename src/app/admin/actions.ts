@@ -39,6 +39,12 @@ function isUuid(value?: string): boolean {
   return Boolean(value && UUID_REGEX.test(value));
 }
 
+function isMissingColumnError(
+  err: { code?: string; message?: string } | null | undefined
+): boolean {
+  return err?.code === "42703" || err?.code === "PGRST204";
+}
+
 function revalidatePortfolioPaths() {
   revalidatePath("/", "layout");
   revalidatePath("/semester-2");
@@ -183,11 +189,22 @@ export async function upsertExperience(experience: ExperienceRaw) {
     updated_at: new Date().toISOString(),
   };
 
-  const { error } = isUuid(valid.id)
+  let { error } = isUuid(valid.id)
     ? await db
         .from("experiences")
         .upsert({ id: valid.id, ...payload }, { onConflict: "id" })
     : await db.from("experiences").insert(payload);
+
+  if (isMissingColumnError(error)) {
+    const { credential_url: _omitted, ...legacyPayload } = payload;
+    void _omitted;
+    const retry = isUuid(valid.id)
+      ? await db
+          .from("experiences")
+          .upsert({ id: valid.id, ...legacyPayload }, { onConflict: "id" })
+      : await db.from("experiences").insert(legacyPayload);
+    error = retry.error;
+  }
 
   if (error) {
     throw new Error("Failed to save experience.");
@@ -249,9 +266,18 @@ export async function upsertProject(project: ProjectRaw) {
     updated_at: new Date().toISOString(),
   };
 
-  const { error } = await db
+  let { error } = await db
     .from("projects")
     .upsert(payload, { onConflict: "slug" });
+
+  if (isMissingColumnError(error)) {
+    const { is_published: _omitted, ...legacyPayload } = payload;
+    void _omitted;
+    const retry = await db
+      .from("projects")
+      .upsert(legacyPayload, { onConflict: "slug" });
+    error = retry.error;
+  }
 
   if (error) {
     throw new Error("Failed to save project.");
@@ -304,28 +330,38 @@ export async function syncGithubProjects(): Promise<{
       isPublished: false,
     };
 
-    const { error } = await db.from("projects").upsert(
-      {
-        slug: translated.slug,
-        title: translated.title,
-        subtitle: translated.subtitle,
-        category: translated.category,
-        year: translated.year,
-        role: translated.role,
-        summary: translated.summary,
-        details: translated.details,
-        cover_image: translated.coverImage,
-        gallery_images: translated.galleryImages,
-        live_url: translated.liveUrl,
-        github_url: translated.githubUrl,
-        frontend_skills: translated.frontendSkills,
-        backend_skills: translated.backendSkills,
-        is_published: false,
-        sort_order: translated.sortOrder,
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: "slug" }
-    );
+    const projectRow = {
+      slug: translated.slug,
+      title: translated.title,
+      subtitle: translated.subtitle,
+      category: translated.category,
+      year: translated.year,
+      role: translated.role,
+      summary: translated.summary,
+      details: translated.details,
+      cover_image: translated.coverImage,
+      gallery_images: translated.galleryImages,
+      live_url: translated.liveUrl,
+      github_url: translated.githubUrl,
+      frontend_skills: translated.frontendSkills,
+      backend_skills: translated.backendSkills,
+      is_published: false,
+      sort_order: translated.sortOrder,
+      updated_at: new Date().toISOString(),
+    };
+
+    let { error } = await db
+      .from("projects")
+      .upsert(projectRow, { onConflict: "slug" });
+
+    if (isMissingColumnError(error)) {
+      const { is_published: _omitted, ...legacyProjectRow } = projectRow;
+      void _omitted;
+      const retry = await db
+        .from("projects")
+        .upsert(legacyProjectRow, { onConflict: "slug" });
+      error = retry.error;
+    }
 
     if (error) {
       throw new Error("Failed to import GitHub repositories.");

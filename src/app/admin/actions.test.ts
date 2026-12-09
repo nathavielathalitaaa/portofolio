@@ -106,4 +106,28 @@ describe("admin auth guard & actions", () => {
     expect(mockRevalidatePath).toHaveBeenCalledWith("/", "layout");
     expect(mockRevalidatePath).toHaveBeenCalledWith("/semester-2");
   });
+
+  it("retries upsertProject without is_published when DB returns 42703 missing column", async () => {
+    mockRequireAdminUser.mockResolvedValue({ email: "admin@nathaviela.dev" });
+    const upsertMock = vi
+      .fn()
+      .mockResolvedValueOnce({
+        error: {
+          code: "42703",
+          message: "column projects.is_published does not exist",
+        },
+      })
+      .mockResolvedValueOnce({ error: null });
+
+    mockAdminFrom.mockReturnValue({
+      upsert: upsertMock,
+    });
+
+    const result = await upsertProject(DEFAULT_PORTFOLIO_DATA.projects[0]);
+
+    expect(result).toEqual({ ok: true });
+    expect(upsertMock).toHaveBeenCalledTimes(2);
+    expect(upsertMock.mock.calls[0][0]).toHaveProperty("is_published");
+    expect(upsertMock.mock.calls[1][0]).not.toHaveProperty("is_published");
+  });
 });

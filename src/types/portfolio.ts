@@ -117,6 +117,7 @@ export interface ProjectRaw {
   githubUrl: string;
   frontendSkills: string[];
   backendSkills: string[];
+  isPublished?: boolean;
   sortOrder: number;
 }
 
@@ -136,6 +137,7 @@ export interface ProjectLocalized {
   githubUrl: string;
   frontendSkills: string[];
   backendSkills: string[];
+  isPublished?: boolean;
   sortOrder: number;
 }
 

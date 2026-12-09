@@ -70,6 +70,7 @@ create table if not exists public.projects (
   github_url text default '',
   frontend_skills text[] not null default '{}',
   backend_skills text[] not null default '{}',
+  is_published boolean not null default true,
   sort_order integer not null default 0,
   updated_at timestamptz not null default now()
 );

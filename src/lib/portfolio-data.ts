@@ -112,6 +112,7 @@ function mapProjects(rows: DbRow[] | null): ProjectRaw[] {
     backendSkills: Array.isArray(row.backend_skills)
       ? (row.backend_skills as string[])
       : [],
+    isPublished: row.is_published !== false,
     sortOrder: Number(row.sort_order ?? idx),
   }));
 }

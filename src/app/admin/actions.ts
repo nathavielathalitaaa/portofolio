@@ -3,6 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import {
+  fetchGithubUserRepos,
+  mapGithubReposToDraftProjects,
+} from "@/lib/github-sync";
+import { getPortfolioData } from "@/lib/portfolio-data";
+import {
   translateLocalizedList,
   translateLocalizedText,
   translateSemester2SectionData,
@@ -239,6 +244,7 @@ export async function upsertProject(project: ProjectRaw) {
     github_url: valid.githubUrl,
     frontend_skills: valid.frontendSkills,
     backend_skills: valid.backendSkills,
+    is_published: valid.isPublished,
     sort_order: valid.sortOrder,
     updated_at: new Date().toISOString(),
   };
@@ -253,6 +259,87 @@ export async function upsertProject(project: ProjectRaw) {
 
   revalidatePortfolioPaths();
   return { ok: true };
+}
+
+export async function syncGithubProjects(): Promise<{
+  ok: true;
+  importedCount: number;
+  drafts: ProjectRaw[];
+}> {
+  await requireAdminUser();
+  const portfolio = await getPortfolioData();
+  const username =
+    portfolio.config.githubUsername?.trim() || "nathavielathalitaaa";
+
+  const repos = await fetchGithubUserRepos(username);
+  const rawDrafts = mapGithubReposToDraftProjects(
+    repos,
+    portfolio.projects,
+    username
+  );
+
+  if (rawDrafts.length === 0) {
+    return { ok: true, importedCount: 0, drafts: [] };
+  }
+
+  const db = getAdminDb();
+  const translatedDrafts: ProjectRaw[] = [];
+
+  for (const draft of rawDrafts) {
+    const [subtitle, category, role, summary, details] = await Promise.all([
+      translateLocalizedText(draft.subtitle),
+      translateLocalizedText(draft.category),
+      translateLocalizedText(draft.role),
+      translateLocalizedText(draft.summary),
+      translateLocalizedList(draft.details),
+    ]);
+
+    const translated: ProjectRaw = {
+      ...draft,
+      subtitle,
+      category,
+      role,
+      summary,
+      details,
+      isPublished: false,
+    };
+
+    const { error } = await db.from("projects").upsert(
+      {
+        slug: translated.slug,
+        title: translated.title,
+        subtitle: translated.subtitle,
+        category: translated.category,
+        year: translated.year,
+        role: translated.role,
+        summary: translated.summary,
+        details: translated.details,
+        cover_image: translated.coverImage,
+        gallery_images: translated.galleryImages,
+        live_url: translated.liveUrl,
+        github_url: translated.githubUrl,
+        frontend_skills: translated.frontendSkills,
+        backend_skills: translated.backendSkills,
+        is_published: false,
+        sort_order: translated.sortOrder,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "slug" }
+    );
+
+    if (error) {
+      throw new Error("Failed to import GitHub repositories.");
+    }
+
+    translatedDrafts.push(translated);
+  }
+
+  revalidatePortfolioPaths();
+  return {
+    ok: true,
+    importedCount: translatedDrafts.length,
+    drafts: translatedDrafts,
+  };
 }
 
 export async function deleteProject(idOrSlug: string) {

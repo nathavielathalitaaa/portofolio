@@ -188,6 +188,7 @@ export const ProjectSchema = z.object({
   githubUrl: optionalSafeHref,
   frontendSkills: z.array(z.string().transform(sanitizeSlug)).max(30),
   backendSkills: z.array(z.string().transform(sanitizeSlug)).max(30),
+  isPublished: z.boolean().optional().default(true),
   sortOrder: z.number().int().min(0).max(9999),
 });
 

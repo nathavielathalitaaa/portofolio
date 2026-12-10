@@ -205,7 +205,7 @@ const ExperienceCard = ({
     >
       <Card
         className={cn(
-          "group bg-card/95 dark:bg-zinc-950/90 backdrop-blur-md text-card-foreground",
+          "group bg-card/95 dark:bg-card/90 backdrop-blur-md text-card-foreground",
           "border border-border/90 border-l-4 border-l-primary",
           "hover:border-primary/40 transition-all duration-300",
           "shadow-md hover:shadow-lg"

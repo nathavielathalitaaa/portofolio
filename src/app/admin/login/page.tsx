@@ -38,8 +38,7 @@ export default function AdminLoginPage() {
         return;
       }
 
-      router.push("/admin");
-      router.refresh();
+      window.location.assign("/admin");
     } catch {
       setError("Gagal masuk. Silakan coba lagi.");
       setLoading(false);

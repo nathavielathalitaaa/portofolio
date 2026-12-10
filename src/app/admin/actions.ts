@@ -24,7 +24,10 @@ import {
   createSupabaseAdminClient,
   isSupabaseAdminConfigured,
 } from "@/lib/supabase/admin";
-import { requireAdminUser } from "@/lib/supabase/server";
+import {
+  createSupabaseServerClient,
+  requireAdminUser,
+} from "@/lib/supabase/server";
 import type {
   ExperienceRaw,
   ProjectRaw,
@@ -491,5 +494,12 @@ export async function deleteMessage(id: string) {
   }
 
   revalidatePortfolioPaths();
+  return { ok: true };
+}
+
+export async function signOutAdmin() {
+  const supabase = await createSupabaseServerClient();
+  await supabase?.auth.signOut();
+  revalidatePath("/admin", "layout");
   return { ok: true };
 }

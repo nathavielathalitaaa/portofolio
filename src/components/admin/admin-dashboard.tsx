@@ -29,6 +29,7 @@ import {
   markMessageRead,
   saveSemester2Section,
   saveSiteConfig,
+  signOutAdmin,
   syncGithubProjects,
   upsertExperience,
   upsertProject,
@@ -151,8 +152,8 @@ export function AdminDashboard({
       const supabase = createSupabaseBrowserClient();
       await supabase.auth.signOut();
     }
-    router.push("/admin/login");
-    router.refresh();
+    await signOutAdmin().catch(() => {});
+    window.location.assign("/admin/login");
   }
 
   const unreadCount = messages.filter((m) => !m.isRead).length;

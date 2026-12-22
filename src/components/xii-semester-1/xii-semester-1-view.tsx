@@ -862,29 +862,41 @@ export function XiiSemester1View({
           />
 
           <EditorialStaggerGroup className="grid gap-6 md:grid-cols-2">
-            {closingEntries.map((entry) => {
+            {(closingEntries.some((e) => e.content.trim().length > 0)
+              ? closingEntries.filter((e) => e.content.trim().length > 0)
+              : closingEntries
+            ).map((entry, idx) => {
               const hasContent = entry.content.trim().length > 0;
               return (
                 <EditorialStaggerItem
                   key={entry.number}
-                  className="border border-border bg-card/50 p-6 sm:p-8 space-y-3"
+                  className="border border-border bg-card/50 p-6 sm:p-8 flex flex-col justify-between gap-4"
                 >
-                  <span className="font-mono text-xs text-blue-600 dark:text-blue-400">
-                    {entry.number}
-                  </span>
-                  <h3 className="font-display text-base sm:text-lg font-semibold text-foreground">
-                    {entry.label}
-                  </h3>
-                  <p
-                    className={cn(
-                      "text-sm sm:text-base leading-relaxed",
-                      hasContent
-                        ? "text-foreground/90"
-                        : "italic text-muted-foreground/80"
-                    )}
-                  >
-                    {hasContent ? entry.content : t("sections.messagePlaceholder")}
-                  </p>
+                  <div className="space-y-3">
+                    <span className="font-mono text-xs text-muted-foreground">
+                      0{idx + 1}
+                    </span>
+                    <h3 className="font-display text-base sm:text-lg font-semibold text-foreground">
+                      {entry.label}
+                    </h3>
+                    <p
+                      className={cn(
+                        "font-editorial text-lg sm:text-xl leading-relaxed",
+                        hasContent
+                          ? "text-foreground/95"
+                          : "italic text-muted-foreground/80 font-sans text-sm sm:text-base"
+                      )}
+                    >
+                      {hasContent
+                        ? `“${entry.content}”`
+                        : t("sections.messagePlaceholder")}
+                    </p>
+                  </div>
+                  {hasContent ? (
+                    <p className="border-t border-border/70 pt-3 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                      — {data.cover.name}
+                    </p>
+                  ) : null}
                 </EditorialStaggerItem>
               );
             })}

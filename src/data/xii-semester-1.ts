@@ -840,8 +840,14 @@ export const XII_SEMESTER_1_DATA: XiiSemester1Data = {
   },
   closingMessages: {
     personalMessage: { id: "", en: "" },
-    parentMessage: { id: "", en: "" },
-    teacherMessage: { id: "", en: "" },
+    parentMessage: {
+      id: "Terima kasih yang tulus untuk Mama dan Papa atas doa dan dukungan yang tak pernah putus.",
+      en: "Sincere gratitude to Mom and Dad for your endless prayers and unwavering support.",
+    },
+    teacherMessage: {
+      id: "Terima kasih juga untuk Bu Okky, wali kelas saya, atas perhatian dan bimbingan yang tak pernah luntur sepanjang semester ini.",
+      en: "Thank you as well to Mrs. Okky, my homeroom teacher, for your care and guidance that never faded throughout this semester.",
+    },
     closingStatement: { id: "", en: "" },
   },
 };

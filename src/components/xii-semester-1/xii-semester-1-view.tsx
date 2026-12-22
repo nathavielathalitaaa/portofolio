@@ -453,11 +453,11 @@ export function XiiSemester1View({
               </EditorialTextReveal>
             </div>
 
-            {/* Curated Photo Plate (right-bleed only at xl >= 1280px) */}
-            <div className="min-w-0 lg:col-span-5 xl:-mr-12">
+            {/* Compact Curated Photo Plate */}
+            <div className="min-w-0 lg:col-span-5">
               <EditorialMediaFrame
                 enableParallax={Boolean(coverPhotoSrc)}
-                className="aspect-[3/4] w-full border border-border xl:border-r-0 bg-card"
+                className="aspect-[3/4] w-full max-w-[250px] sm:max-w-[280px] xl:max-w-[300px] mx-auto lg:ml-auto lg:mr-0 border border-border bg-card"
               >
                 {coverPhotoSrc ? (
                   /* eslint-disable-next-line @next/next/no-img-element */

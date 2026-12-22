@@ -50,17 +50,44 @@ const SECTION_IDS = [
   "pesan",
 ];
 
+const PROOF_STRIP_THUMBS = [
+  {
+    src: "/assets/semester-xii-1/certificates/thumbs/brand-ui-2026.webp",
+    alt: "BRAND UI 2026",
+  },
+  {
+    src: "/assets/semester-xii-1/certificates/thumbs/samsung-sic-batch8.webp",
+    alt: "Samsung Innovation Campus",
+  },
+  {
+    src: "/assets/semester-xii-1/certificates/thumbs/dicoding-dasar-ai.webp",
+    alt: "Dicoding Dasar AI",
+  },
+  {
+    src: "/assets/semester-xii-1/videos/posters/poster-1.webp",
+    alt: "Hydroponic Documentation 1",
+  },
+  {
+    src: "/assets/semester-xii-1/videos/posters/poster-6.webp",
+    alt: "Hydroponic Documentation 6",
+  },
+];
+
 function EditorialBand({
   id,
   number,
+  isActive = false,
   marginalia,
   noBottomBorder = false,
+  contentClassName,
   children,
 }: {
   id: string;
   number: string;
+  isActive?: boolean;
   marginalia?: React.ReactNode;
   noBottomBorder?: boolean;
+  contentClassName?: string;
   children: React.ReactNode;
 }) {
   return (
@@ -71,10 +98,26 @@ function EditorialBand({
         !noBottomBorder && "border-b border-border/80"
       )}
     >
-      {/* Track 1: Left Rail (56px at lg, 72px at xl) */}
+      {/* Track 1: Left Rail Chapter Stamp */}
       <div className="hidden lg:flex lg:row-span-2 xl:row-span-1 flex-col items-center border-r border-border/80 pt-20 pb-8 min-w-0">
-        <div className="sticky top-24 flex flex-col items-center gap-3">
-          <span className="font-mono text-xs font-semibold tracking-widest text-blue-600 dark:text-blue-400">
+        <div className="sticky top-24 flex flex-col items-center gap-2.5">
+          <span
+            aria-hidden="true"
+            className={cn(
+              "h-2 w-2 rounded-full transition-colors duration-300",
+              isActive
+                ? "bg-blue-600 dark:bg-blue-400"
+                : "border border-muted-foreground/30 bg-transparent"
+            )}
+          />
+          <span
+            className={cn(
+              "font-mono text-xs tracking-widest transition-colors duration-300",
+              isActive
+                ? "font-semibold text-foreground"
+                : "text-muted-foreground/40"
+            )}
+          >
             {number}
           </span>
           <span className="h-10 w-px bg-border/80" />
@@ -82,7 +125,12 @@ function EditorialBand({
       </div>
 
       {/* Track 2: Main Content */}
-      <div className="min-w-0 lg:col-start-2 px-4 sm:px-6 lg:px-10 xl:px-12 py-12 sm:py-16 lg:py-20 print:py-8">
+      <div
+        className={cn(
+          "min-w-0 lg:col-start-2 px-4 sm:px-6 lg:px-10 xl:px-12 py-12 sm:py-16 lg:py-20 print:py-8",
+          contentClassName
+        )}
+      >
         {children}
       </div>
 
@@ -114,10 +162,10 @@ function EditorialSectionHeader({
           <span className="font-mono text-xs font-semibold tracking-widest text-blue-600 dark:text-blue-400 lg:hidden">
             {number}
           </span>
-          <h2 className="mt-1.5 lg:mt-0 font-display text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-foreground">
+          <h2 className="mt-1.5 lg:mt-0 font-editorial text-[clamp(2rem,4.2vw,3.5rem)] leading-[1.08] font-normal tracking-tight text-foreground">
             {title}
           </h2>
-          <p className="mt-2 max-w-2xl text-sm sm:text-base leading-relaxed text-muted-foreground">
+          <p className="mt-2.5 max-w-xl text-sm sm:text-base leading-relaxed text-muted-foreground">
             {subtitle}
           </p>
         </div>
@@ -230,6 +278,8 @@ export function XiiSemester1View({
   const { reducedMotion } = usePerfProfile();
 
   const activeSection = useActiveSection(SECTION_IDS);
+  const [selectedReflectionIndex, setSelectedReflectionIndex] =
+    useState<number>(0);
   const [selectedCertificate, setSelectedCertificate] =
     useState<VerifiedCertificateItem | null>(null);
   const [selectedVideoIndex, setSelectedVideoIndex] = useState<number | null>(
@@ -343,6 +393,7 @@ export function XiiSemester1View({
         <EditorialBand
           id="cover"
           number="01"
+          isActive={activeSection === "cover"}
           marginalia={
             <div className="space-y-4">
               <p className="font-mono text-[10px] uppercase tracking-widest text-blue-600 dark:text-blue-400">
@@ -458,20 +509,65 @@ export function XiiSemester1View({
           </div>
         </EditorialBand>
 
-        {/* 02. REFLEKSI UMUM */}
+        {/* 02. REFLEKSI UMUM (Ruled Ledger + Pull-Out Marginalia + Proof Strip) */}
         <EditorialBand
           id="refleksi"
           number={t("sections.refleksiNumber")}
-          marginalia={
-            <>
-              <p className="font-mono text-[10px] uppercase tracking-widest text-blue-600 dark:text-blue-400">
-                {t("sidenotes.archiveLabel")}
-              </p>
-              <p className="font-editorial italic text-base leading-relaxed text-muted-foreground">
-                {t("sidenotes.archiveText")}
-              </p>
-            </>
-          }
+          isActive={activeSection === "refleksi"}
+          contentClassName="pb-20 sm:pb-28"
+          marginalia={(() => {
+            const activeEntry =
+              data.generalReflection[selectedReflectionIndex] ??
+              data.generalReflection[0];
+            const activeEntryText = activeEntry
+              ? pickLocalized(activeEntry.content, locale).trim()
+              : "";
+            return (
+              <div className="space-y-6">
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2">
+                    <span className="border border-blue-600/40 px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-blue-600 dark:border-blue-400/40 dark:text-blue-400">
+                      {t("sections.refAnchorA")}
+                    </span>
+                    <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                      {t("sidenotes.archiveLabel")}
+                    </p>
+                  </div>
+                  <p className="font-editorial italic text-base leading-relaxed text-muted-foreground">
+                    {t("sidenotes.archiveText")}
+                  </p>
+                </div>
+
+                <div className="border-t border-border/80 pt-4 space-y-2">
+                  <p className="font-mono text-[10px] uppercase tracking-widest text-blue-600 dark:text-blue-400">
+                    {t("sections.ledgerInspectLabel")} · 0
+                    {selectedReflectionIndex + 1}
+                  </p>
+                  {activeEntry ? (
+                    <>
+                      <p className="font-display text-xs font-semibold text-foreground">
+                        {pickLocalized(activeEntry.label, locale)}
+                      </p>
+                      <p
+                        className={cn(
+                          "text-xs leading-relaxed",
+                          activeEntryText
+                            ? "text-foreground/90"
+                            : "italic text-muted-foreground/80"
+                        )}
+                      >
+                        {activeEntryText || t("sections.refleksiPlaceholder")}
+                      </p>
+                    </>
+                  ) : (
+                    <p className="text-xs italic text-muted-foreground">
+                      {t("sections.ledgerEmptyHint")}
+                    </p>
+                  )}
+                </div>
+              </div>
+            );
+          })()}
         >
           <EditorialSectionHeader
             number={t("sections.refleksiNumber")}
@@ -479,49 +575,122 @@ export function XiiSemester1View({
             subtitle={t("sections.refleksiSubtitle")}
           />
 
-          <EditorialStaggerGroup className="grid grid-cols-1 md:grid-cols-2 border-t border-l border-border">
+          <EditorialStaggerGroup className="border-y border-border/80 divide-y divide-border/80">
             {data.generalReflection.map((entry, idx) => {
               const text = pickLocalized(entry.content, locale).trim();
+              const isSelected = selectedReflectionIndex === idx;
               return (
-                <EditorialStaggerItem
-                  key={entry.key}
-                  className="border-r border-b border-border bg-card/40 p-6 sm:p-8 transition-colors hover:bg-card/80"
-                >
-                  <span className="font-mono text-xs text-blue-600 dark:text-blue-400">
-                    0{idx + 1}
-                  </span>
-                  <h3 className="mt-3 font-display text-base sm:text-lg font-semibold text-foreground">
-                    {pickLocalized(entry.label, locale)}
-                  </h3>
-                  <p
+                <EditorialStaggerItem key={entry.key}>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedReflectionIndex(idx)}
+                    aria-pressed={isSelected}
                     className={cn(
-                      "mt-3 text-sm sm:text-base leading-relaxed",
-                      text
-                        ? "text-foreground/90"
-                        : "italic text-muted-foreground/80"
+                      "group flex w-full flex-col gap-3 py-5 sm:py-6 px-2 sm:px-3 text-left transition-colors sm:flex-row sm:items-start sm:justify-between sm:gap-6 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                      isSelected ? "bg-secondary/40" : "hover:bg-secondary/20"
                     )}
                   >
-                    {text || t("sections.refleksiPlaceholder")}
-                  </p>
+                    <div className="flex items-start gap-4 sm:gap-6 min-w-0">
+                      <span
+                        className={cn(
+                          "mt-0.5 shrink-0 font-mono text-xs tracking-widest",
+                          isSelected
+                            ? "font-semibold text-blue-600 dark:text-blue-400"
+                            : "text-muted-foreground"
+                        )}
+                      >
+                        0{idx + 1}
+                      </span>
+                      <div className="min-w-0 space-y-1.5">
+                        <h3 className="font-display text-base sm:text-lg font-semibold text-foreground">
+                          {pickLocalized(entry.label, locale)}
+                        </h3>
+                        <p
+                          className={cn(
+                            "text-sm sm:text-base leading-relaxed",
+                            text
+                              ? "text-foreground/90"
+                              : "italic text-muted-foreground/75"
+                          )}
+                        >
+                          {text || t("sections.refleksiPlaceholder")}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex shrink-0 items-center gap-2 pl-9 sm:pl-0 sm:pt-0.5">
+                      {idx === 2 ? (
+                        <span className="border border-blue-600/40 px-2 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-blue-600 dark:border-blue-400/40 dark:text-blue-400">
+                          {t("sections.refAnchorA")}
+                        </span>
+                      ) : null}
+                      <span
+                        className={cn(
+                          "border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider",
+                          text
+                            ? "border-foreground/30 text-foreground"
+                            : "border-border text-muted-foreground"
+                        )}
+                      >
+                        {text
+                          ? t("sections.statusFilled")
+                          : t("sections.statusDraft")}
+                      </span>
+                    </div>
+                  </button>
                 </EditorialStaggerItem>
               );
             })}
           </EditorialStaggerGroup>
+
+          {/* Proof Strip & Transition Buffer (02 -> 03) */}
+          <div className="mt-12 sm:mt-16 border-t border-border/80 pt-6 space-y-4">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                {t("sections.proofStripLabel")}
+              </span>
+              <span className="font-editorial italic text-sm text-muted-foreground">
+                {t("sections.transitionColophon")}
+              </span>
+            </div>
+            <div className="grid grid-cols-5 gap-2 sm:gap-3">
+              {PROOF_STRIP_THUMBS.map((thumb) => (
+                <div
+                  key={thumb.src}
+                  className="aspect-[4/3] overflow-hidden border border-border bg-card"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={safeMediaUrl(thumb.src)}
+                    alt={thumb.alt}
+                    loading="lazy"
+                    className="h-full w-full object-cover contrast-[1.03] saturate-[0.92]"
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
         </EditorialBand>
 
         {/* 03. CAPAIAN KARAKTER (Typographic + 7-Video Editorial Gallery) */}
         <EditorialBand
           id="karakter"
           number={t("sections.karakterNumber")}
+          isActive={activeSection === "karakter"}
           marginalia={
-            <>
-              <p className="font-mono text-[10px] uppercase tracking-widest text-blue-600 dark:text-blue-400">
-                {t("sidenotes.hydroLabel")}
-              </p>
+            <div className="space-y-2">
+              <div className="flex items-center gap-2">
+                <span className="border border-blue-600/40 px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-blue-600 dark:border-blue-400/40 dark:text-blue-400">
+                  {t("sections.refAnchorB")}
+                </span>
+                <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                  {t("sidenotes.hydroLabel")}
+                </p>
+              </div>
               <p className="font-editorial italic text-base leading-relaxed text-muted-foreground">
                 {t("sidenotes.hydroText")}
               </p>
-            </>
+            </div>
           }
         >
           <EditorialSectionHeader
@@ -532,7 +701,10 @@ export function XiiSemester1View({
 
           <div className="space-y-12">
             <EditorialStaggerGroup className="space-y-8">
-              <EditorialStaggerItem>
+              <EditorialStaggerItem className="space-y-2">
+                <span className="inline-block border border-blue-600/40 px-2 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-blue-600 dark:border-blue-400/40 dark:text-blue-400">
+                  {t("sections.refAnchorB")}
+                </span>
                 <h3 className="font-display text-2xl sm:text-3xl font-bold leading-snug tracking-tight text-foreground">
                   {pickLocalized(data.characterAchievement.title, locale)}
                 </h3>
@@ -652,6 +824,7 @@ export function XiiSemester1View({
         <EditorialBand
           id="tantangan"
           number={t("sections.tantanganNumber")}
+          isActive={activeSection === "tantangan"}
           marginalia={
             <>
               <p className="font-mono text-[10px] uppercase tracking-widest text-blue-600 dark:text-blue-400">
@@ -778,6 +951,7 @@ export function XiiSemester1View({
         <EditorialBand
           id="lomba"
           number={t("sections.lombaNumber")}
+          isActive={activeSection === "lomba"}
           marginalia={
             <>
               <p className="font-mono text-[10px] uppercase tracking-widest text-blue-600 dark:text-blue-400">
@@ -841,6 +1015,7 @@ export function XiiSemester1View({
         <EditorialBand
           id="pesan"
           number={t("sections.pesanNumber")}
+          isActive={activeSection === "pesan"}
           noBottomBorder
           marginalia={
             <div className="space-y-4">

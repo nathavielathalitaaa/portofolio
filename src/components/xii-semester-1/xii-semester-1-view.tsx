@@ -50,6 +50,52 @@ const SECTION_IDS = [
   "pesan",
 ];
 
+function EditorialBand({
+  id,
+  number,
+  marginalia,
+  noBottomBorder = false,
+  children,
+}: {
+  id: string;
+  number: string;
+  marginalia?: React.ReactNode;
+  noBottomBorder?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <EditorialSectionReveal
+      id={id}
+      className={cn(
+        "grid grid-cols-1 lg:grid-cols-[72px_minmax(0,1fr)_220px] xl:grid-cols-[72px_minmax(0,1fr)_240px]",
+        !noBottomBorder && "border-b border-border/80"
+      )}
+    >
+      {/* Track 1: 72px Left Rail */}
+      <div className="hidden lg:flex flex-col items-center border-r border-border/80 pt-24 pb-8">
+        <div className="sticky top-24 flex flex-col items-center gap-3">
+          <span className="font-mono text-xs font-semibold tracking-widest text-blue-600 dark:text-blue-400">
+            {number}
+          </span>
+          <span className="h-10 w-px bg-border/80" />
+        </div>
+      </div>
+
+      {/* Track 2: Main Content */}
+      <div className="min-w-0 px-5 sm:px-8 lg:px-12 py-16 sm:py-24 print:py-8">
+        {children}
+      </div>
+
+      {/* Track 3: Right Marginalia */}
+      <aside className="border-t border-border/60 lg:border-t-0 lg:border-l lg:border-border/80 px-5 py-6 sm:px-8 lg:px-6 lg:py-24 print:py-6">
+        {marginalia ? (
+          <div className="lg:sticky lg:top-24 space-y-3">{marginalia}</div>
+        ) : null}
+      </aside>
+    </EditorialSectionReveal>
+  );
+}
+
 function EditorialSectionHeader({
   number,
   title,
@@ -65,10 +111,10 @@ function EditorialSectionHeader({
     <EditorialTextReveal className="mb-12 sm:mb-16 border-b border-border pb-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <span className="font-mono text-xs font-semibold tracking-widest text-blue-600 dark:text-blue-400">
+          <span className="font-mono text-xs font-semibold tracking-widest text-blue-600 dark:text-blue-400 lg:hidden">
             {number}
           </span>
-          <h2 className="mt-1.5 font-display text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-foreground">
+          <h2 className="mt-1.5 lg:mt-0 font-display text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-foreground">
             {title}
           </h2>
           <p className="mt-2 max-w-2xl text-sm sm:text-base leading-relaxed text-muted-foreground">
@@ -252,10 +298,10 @@ export function XiiSemester1View({
     locale === "en" ? "Self-Reflection" : "Refleksi Diri";
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] dark:bg-background text-foreground pb-32 print:bg-white print:text-black print:pb-8">
-      {/* Preserved Sticky Sub-Navbar with Scroll-Linked Cobalt Ruler */}
-      <div className="sticky top-0 z-30 border-b border-border bg-[#FAF9F6]/90 dark:bg-background/90 backdrop-blur-xl shadow-sm print:hidden">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 py-2.5 pl-4 pr-36 sm:pl-6 sm:pr-44">
+    <div className="min-h-screen bg-[#FAF9F6] dark:bg-background text-foreground pb-16 print:bg-white print:text-black print:pb-8">
+      {/* Preserved Sticky Sub-Navbar with Scroll-Linked Monochrome Ruler */}
+      <div className="sticky top-0 z-30 border-b border-border/80 bg-[#FAF9F6]/90 dark:bg-background/90 backdrop-blur-xl shadow-sm print:hidden">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 py-2.5 pl-4 pr-36 sm:pl-6 sm:pr-44">
           <Link
             href="/"
             className="inline-flex shrink-0 items-center gap-1.5 px-1.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
@@ -291,17 +337,36 @@ export function XiiSemester1View({
         <EditorialScrollRuler />
       </div>
 
-      <main className="mx-auto max-w-6xl space-y-32 sm:space-y-44 px-4 pt-12 sm:px-6 sm:pt-16 print:space-y-12 print:pt-4">
+      {/* Full-Width 3-Track Editorial Grid */}
+      <main className="w-full">
         {/* 01. COVER / IDENTITAS */}
-        <EditorialSectionReveal id="cover">
-          <div className="grid items-start gap-12 lg:grid-cols-12 lg:gap-14">
+        <EditorialBand
+          id="cover"
+          number="01"
+          marginalia={
+            <div className="space-y-4">
+              <p className="font-mono text-[10px] uppercase tracking-widest text-blue-600 dark:text-blue-400">
+                {t("colophon.issueTag")}
+              </p>
+              <div className="border-t border-border/80 pt-3 space-y-1.5">
+                <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                  {t("badge")}
+                </p>
+                <p className="font-editorial italic text-base leading-relaxed text-muted-foreground">
+                  {data.cover.className} · {data.cover.academicYear}
+                </p>
+              </div>
+            </div>
+          }
+        >
+          <div className="grid items-start gap-10 lg:grid-cols-12 lg:gap-12">
             <div className="lg:col-span-7 space-y-8">
               <EditorialTextReveal>
                 <div className="flex items-center gap-3 text-xs font-mono uppercase tracking-widest text-muted-foreground">
-                  <span className="font-semibold text-blue-600 dark:text-blue-400">
+                  <span className="font-semibold text-blue-600 dark:text-blue-400 lg:hidden">
                     01
                   </span>
-                  <span className="h-px w-8 bg-border" />
+                  <span className="h-px w-8 bg-border lg:hidden" />
                   <span>{t("badge")}</span>
                 </div>
               </EditorialTextReveal>
@@ -362,11 +427,11 @@ export function XiiSemester1View({
               </EditorialTextReveal>
             </div>
 
-            {/* Curated Photo Plate */}
-            <div className="lg:col-span-5 space-y-3">
+            {/* Right-Bleed Curated Photo Plate */}
+            <div className="lg:col-span-5 lg:-mr-12">
               <EditorialMediaFrame
                 enableParallax={Boolean(coverPhotoSrc)}
-                className="aspect-[3/4] w-full border border-border bg-card"
+                className="aspect-[3/4] w-full border border-border lg:border-r-0 bg-card"
               >
                 {coverPhotoSrc ? (
                   /* eslint-disable-next-line @next/next/no-img-element */
@@ -391,10 +456,23 @@ export function XiiSemester1View({
               </EditorialMediaFrame>
             </div>
           </div>
-        </EditorialSectionReveal>
+        </EditorialBand>
 
         {/* 02. REFLEKSI UMUM */}
-        <EditorialSectionReveal id="refleksi">
+        <EditorialBand
+          id="refleksi"
+          number={t("sections.refleksiNumber")}
+          marginalia={
+            <>
+              <p className="font-mono text-[10px] uppercase tracking-widest text-blue-600 dark:text-blue-400">
+                {t("sidenotes.archiveLabel")}
+              </p>
+              <p className="font-editorial italic text-base leading-relaxed text-muted-foreground">
+                {t("sidenotes.archiveText")}
+              </p>
+            </>
+          }
+        >
           <EditorialSectionHeader
             number={t("sections.refleksiNumber")}
             title={t("sections.refleksiTitle")}
@@ -410,50 +488,51 @@ export function XiiSemester1View({
             }
           />
 
-          <div className="grid gap-10 xl:grid-cols-[minmax(0,1fr)_210px] items-start">
-            <EditorialStaggerGroup className="grid grid-cols-1 md:grid-cols-2 border-t border-l border-border">
-              {data.generalReflection.map((entry, idx) => {
-                const text = pickLocalized(entry.content, locale).trim();
-                return (
-                  <EditorialStaggerItem
-                    key={entry.key}
-                    className="border-r border-b border-border bg-card/40 p-6 sm:p-8 transition-colors hover:bg-card/80"
+          <EditorialStaggerGroup className="grid grid-cols-1 md:grid-cols-2 border-t border-l border-border">
+            {data.generalReflection.map((entry, idx) => {
+              const text = pickLocalized(entry.content, locale).trim();
+              return (
+                <EditorialStaggerItem
+                  key={entry.key}
+                  className="border-r border-b border-border bg-card/40 p-6 sm:p-8 transition-colors hover:bg-card/80"
+                >
+                  <span className="font-mono text-xs text-blue-600 dark:text-blue-400">
+                    0{idx + 1}
+                  </span>
+                  <h3 className="mt-3 font-display text-base sm:text-lg font-semibold text-foreground">
+                    {pickLocalized(entry.label, locale)}
+                  </h3>
+                  <p
+                    className={cn(
+                      "mt-3 text-sm sm:text-base leading-relaxed",
+                      text
+                        ? "text-foreground/90"
+                        : "italic text-muted-foreground/80"
+                    )}
                   >
-                    <span className="font-mono text-xs text-blue-600 dark:text-blue-400">
-                      0{idx + 1}
-                    </span>
-                    <h3 className="mt-3 font-display text-base sm:text-lg font-semibold text-foreground">
-                      {pickLocalized(entry.label, locale)}
-                    </h3>
-                    <p
-                      className={cn(
-                        "mt-3 text-sm sm:text-base leading-relaxed",
-                        text
-                          ? "text-foreground/90"
-                          : "italic text-muted-foreground/80"
-                      )}
-                    >
-                      {text || t("sections.refleksiPlaceholder")}
-                    </p>
-                  </EditorialStaggerItem>
-                );
-              })}
-            </EditorialStaggerGroup>
-
-            {/* Tufte-style Desktop Margin Sidenote */}
-            <aside className="hidden xl:block border-l border-border pl-5 pt-1 space-y-2">
-              <p className="font-mono text-[10px] uppercase tracking-widest text-blue-600 dark:text-blue-400">
-                {t("sidenotes.archiveLabel")}
-              </p>
-              <p className="font-editorial italic text-base leading-relaxed text-muted-foreground">
-                {t("sidenotes.archiveText")}
-              </p>
-            </aside>
-          </div>
-        </EditorialSectionReveal>
+                    {text || t("sections.refleksiPlaceholder")}
+                  </p>
+                </EditorialStaggerItem>
+              );
+            })}
+          </EditorialStaggerGroup>
+        </EditorialBand>
 
         {/* 03. CAPAIAN KARAKTER (Typographic + 7-Video Editorial Gallery) */}
-        <EditorialSectionReveal id="karakter">
+        <EditorialBand
+          id="karakter"
+          number={t("sections.karakterNumber")}
+          marginalia={
+            <>
+              <p className="font-mono text-[10px] uppercase tracking-widest text-blue-600 dark:text-blue-400">
+                {t("sidenotes.hydroLabel")}
+              </p>
+              <p className="font-editorial italic text-base leading-relaxed text-muted-foreground">
+                {t("sidenotes.hydroText")}
+              </p>
+            </>
+          }
+        >
           <EditorialSectionHeader
             number={t("sections.karakterNumber")}
             title={t("sections.karakterTitle")}
@@ -461,90 +540,78 @@ export function XiiSemester1View({
           />
 
           <div className="space-y-12">
-            <div className="grid gap-10 xl:grid-cols-[minmax(0,1fr)_210px] items-start">
-              <EditorialStaggerGroup className="space-y-8">
-                <EditorialStaggerItem>
-                  <h3 className="font-display text-2xl sm:text-3xl font-bold leading-snug tracking-tight text-foreground">
-                    {pickLocalized(data.characterAchievement.title, locale)}
-                  </h3>
-                </EditorialStaggerItem>
+            <EditorialStaggerGroup className="space-y-8">
+              <EditorialStaggerItem>
+                <h3 className="font-display text-2xl sm:text-3xl font-bold leading-snug tracking-tight text-foreground">
+                  {pickLocalized(data.characterAchievement.title, locale)}
+                </h3>
+              </EditorialStaggerItem>
 
-                <EditorialStaggerItem>
-                  <dl className="grid grid-cols-1 sm:grid-cols-3 border-t border-l border-border">
-                    <div className="border-r border-b border-border p-4 sm:p-5">
-                      <dt className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-                        {t("sections.plantsLabel")}
-                      </dt>
-                      <dd className="mt-1.5 font-display text-sm font-semibold text-foreground">
-                        {plantsText}
-                      </dd>
-                    </div>
-                    <div className="border-r border-b border-border p-4 sm:p-5">
-                      <dt className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-                        {t("sections.karakterMediumLabel")}
-                      </dt>
-                      <dd className="mt-1.5 font-display text-sm font-semibold text-foreground">
-                        {t("sections.karakterMediumValue")}
-                      </dd>
-                    </div>
-                    <div className="border-r border-b border-border p-4 sm:p-5">
-                      <dt className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-                        {t("sections.karakterScopeLabel")}
-                      </dt>
-                      <dd className="mt-1.5 font-display text-sm font-semibold text-foreground">
-                        {t("sections.karakterStatusValue")}
-                      </dd>
-                    </div>
-                  </dl>
-                </EditorialStaggerItem>
-
-                <EditorialStaggerItem className="grid gap-6 sm:grid-cols-2 border-t border-border pt-6">
-                  <div>
-                    <p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-                      {t("sections.characterSummaryLabel")}
-                    </p>
-                    <p
-                      className={cn(
-                        "mt-2 text-sm sm:text-base leading-relaxed",
-                        charSummary.trim()
-                          ? "text-foreground/90"
-                          : "italic text-muted-foreground/80"
-                      )}
-                    >
-                      {charSummary.trim() ||
-                        t("sections.characterSummaryPlaceholder")}
-                    </p>
+              <EditorialStaggerItem>
+                <dl className="grid grid-cols-1 sm:grid-cols-3 border-t border-l border-border">
+                  <div className="border-r border-b border-border p-4 sm:p-5">
+                    <dt className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                      {t("sections.plantsLabel")}
+                    </dt>
+                    <dd className="mt-1.5 font-display text-sm font-semibold text-foreground">
+                      {plantsText}
+                    </dd>
                   </div>
-
-                  <div>
-                    <p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-                      {t("sections.characterReflectionLabel")}
-                    </p>
-                    <p
-                      className={cn(
-                        "mt-2 text-sm sm:text-base leading-relaxed",
-                        charReflection.trim()
-                          ? "text-foreground/90"
-                          : "italic text-muted-foreground/80"
-                      )}
-                    >
-                      {charReflection.trim() ||
-                        t("sections.characterReflectionPlaceholder")}
-                    </p>
+                  <div className="border-r border-b border-border p-4 sm:p-5">
+                    <dt className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                      {t("sections.karakterMediumLabel")}
+                    </dt>
+                    <dd className="mt-1.5 font-display text-sm font-semibold text-foreground">
+                      {t("sections.karakterMediumValue")}
+                    </dd>
                   </div>
-                </EditorialStaggerItem>
-              </EditorialStaggerGroup>
+                  <div className="border-r border-b border-border p-4 sm:p-5">
+                    <dt className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                      {t("sections.karakterScopeLabel")}
+                    </dt>
+                    <dd className="mt-1.5 font-display text-sm font-semibold text-foreground">
+                      {t("sections.karakterStatusValue")}
+                    </dd>
+                  </div>
+                </dl>
+              </EditorialStaggerItem>
 
-              {/* Tufte-style Desktop Margin Sidenote */}
-              <aside className="hidden xl:block border-l border-border pl-5 pt-1 space-y-2">
-                <p className="font-mono text-[10px] uppercase tracking-widest text-blue-600 dark:text-blue-400">
-                  {t("sidenotes.hydroLabel")}
-                </p>
-                <p className="font-editorial italic text-base leading-relaxed text-muted-foreground">
-                  {t("sidenotes.hydroText")}
-                </p>
-              </aside>
-            </div>
+              <EditorialStaggerItem className="grid gap-6 sm:grid-cols-2 border-t border-border pt-6">
+                <div>
+                  <p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                    {t("sections.characterSummaryLabel")}
+                  </p>
+                  <p
+                    className={cn(
+                      "mt-2 text-sm sm:text-base leading-relaxed",
+                      charSummary.trim()
+                        ? "text-foreground/90"
+                        : "italic text-muted-foreground/80"
+                    )}
+                  >
+                    {charSummary.trim() ||
+                      t("sections.characterSummaryPlaceholder")}
+                  </p>
+                </div>
+
+                <div>
+                  <p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                    {t("sections.characterReflectionLabel")}
+                  </p>
+                  <p
+                    className={cn(
+                      "mt-2 text-sm sm:text-base leading-relaxed",
+                      charReflection.trim()
+                        ? "text-foreground/90"
+                        : "italic text-muted-foreground/80"
+                    )}
+                  >
+                    {charReflection.trim() ||
+                      t("sections.characterReflectionPlaceholder")}
+                  </p>
+                </div>
+              </EditorialStaggerItem>
+            </EditorialStaggerGroup>
 
             {/* 7-Video Viewport-Aware Editorial Gallery */}
             <div className="grid gap-6 lg:grid-cols-12 items-start border-t border-border pt-10 print:hidden">
@@ -588,10 +655,23 @@ export function XiiSemester1View({
               </div>
             </div>
           </div>
-        </EditorialSectionReveal>
+        </EditorialBand>
 
         {/* 04. TANTANGAN & PEMBELAJARAN */}
-        <EditorialSectionReveal id="tantangan">
+        <EditorialBand
+          id="tantangan"
+          number={t("sections.tantanganNumber")}
+          marginalia={
+            <>
+              <p className="font-mono text-[10px] uppercase tracking-widest text-blue-600 dark:text-blue-400">
+                {t("sections.tantanganNumber")} · {t("nav.tantangan")}
+              </p>
+              <p className="font-editorial italic text-base leading-relaxed text-muted-foreground">
+                {t("sections.tantanganSubtitle")}
+              </p>
+            </>
+          }
+        >
           <EditorialSectionHeader
             number={t("sections.tantanganNumber")}
             title={t("sections.tantanganTitle")}
@@ -701,21 +781,29 @@ export function XiiSemester1View({
               )}
             </div>
           </div>
-        </EditorialSectionReveal>
+        </EditorialBand>
 
         {/* 05. PORTOFOLIO LOMBA & KOMPETENSI (Unified 14-Entry Archive) */}
-        <EditorialSectionReveal id="lomba">
+        <EditorialBand
+          id="lomba"
+          number={t("sections.lombaNumber")}
+          marginalia={
+            <>
+              <p className="font-mono text-[10px] uppercase tracking-widest text-blue-600 dark:text-blue-400">
+                {t("sections.portfolioCountLabel", {
+                  count: allPortfolioItems.length,
+                })}
+              </p>
+              <p className="font-editorial italic text-base leading-relaxed text-muted-foreground">
+                {t("sections.hoverToReveal")}
+              </p>
+            </>
+          }
+        >
           <EditorialSectionHeader
             number={t("sections.lombaNumber")}
             title={t("sections.lombaTitle")}
             subtitle={t("sections.lombaSubtitle")}
-            action={
-              <span className="inline-block border border-border bg-card/50 px-3.5 py-1.5 font-mono text-xs text-muted-foreground">
-                {t("sections.portfolioCountLabel", {
-                  count: allPortfolioItems.length,
-                })}
-              </span>
-            }
           />
 
           <EditorialStaggerGroup className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
@@ -756,10 +844,29 @@ export function XiiSemester1View({
               );
             })}
           </EditorialStaggerGroup>
-        </EditorialSectionReveal>
+        </EditorialBand>
 
         {/* 06. KESAN & PESAN + PRINT-TO-ZINE COLOPHON */}
-        <EditorialSectionReveal id="pesan">
+        <EditorialBand
+          id="pesan"
+          number={t("sections.pesanNumber")}
+          noBottomBorder
+          marginalia={
+            <div className="space-y-4">
+              <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                {t("colophon.issueTag")}
+              </p>
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="inline-flex w-fit items-center gap-2 border border-border bg-card px-4 py-2 font-mono text-xs font-medium text-foreground transition-colors hover:border-blue-600/50 hover:text-blue-600 dark:hover:border-blue-400/50 dark:hover:text-blue-400 print:hidden"
+              >
+                <Printer className="h-3.5 w-3.5" />
+                <span>{t("colophon.exportZine")}</span>
+              </button>
+            </div>
+          }
+        >
           <EditorialSectionHeader
             number={t("sections.pesanNumber")}
             title={t("sections.pesanTitle")}
@@ -794,22 +901,7 @@ export function XiiSemester1View({
               );
             })}
           </EditorialStaggerGroup>
-
-          {/* Understated Colophon + Print-to-Zine Export */}
-          <footer className="mt-16 flex flex-col gap-4 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
-            <p className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
-              {t("colophon.issueTag")}
-            </p>
-            <button
-              type="button"
-              onClick={() => window.print()}
-              className="inline-flex w-fit items-center gap-2 border border-border bg-card px-4 py-2 font-mono text-xs font-medium text-foreground transition-colors hover:border-blue-600/50 hover:text-blue-600 dark:hover:border-blue-400/50 dark:hover:text-blue-400 print:hidden"
-            >
-              <Printer className="h-3.5 w-3.5" />
-              <span>{t("colophon.exportZine")}</span>
-            </button>
-          </footer>
-        </EditorialSectionReveal>
+        </EditorialBand>
       </main>
 
       {/* Character Achievement Video Lightbox Dialog */}

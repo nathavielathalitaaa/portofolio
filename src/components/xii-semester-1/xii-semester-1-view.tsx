@@ -67,12 +67,12 @@ function EditorialBand({
     <EditorialSectionReveal
       id={id}
       className={cn(
-        "grid grid-cols-1 lg:grid-cols-[72px_minmax(0,1fr)_220px] xl:grid-cols-[72px_minmax(0,1fr)_240px]",
+        "grid grid-cols-1 lg:grid-cols-[56px_minmax(0,1fr)] xl:grid-cols-[72px_minmax(0,1fr)_240px]",
         !noBottomBorder && "border-b border-border/80"
       )}
     >
-      {/* Track 1: 72px Left Rail */}
-      <div className="hidden lg:flex flex-col items-center border-r border-border/80 pt-24 pb-8">
+      {/* Track 1: Left Rail (56px at lg, 72px at xl) */}
+      <div className="hidden lg:flex lg:row-span-2 xl:row-span-1 flex-col items-center border-r border-border/80 pt-20 pb-8 min-w-0">
         <div className="sticky top-24 flex flex-col items-center gap-3">
           <span className="font-mono text-xs font-semibold tracking-widest text-blue-600 dark:text-blue-400">
             {number}
@@ -82,14 +82,14 @@ function EditorialBand({
       </div>
 
       {/* Track 2: Main Content */}
-      <div className="min-w-0 px-5 sm:px-8 lg:px-12 py-16 sm:py-24 print:py-8">
+      <div className="min-w-0 lg:col-start-2 px-4 sm:px-6 lg:px-10 xl:px-12 py-12 sm:py-16 lg:py-20 print:py-8">
         {children}
       </div>
 
-      {/* Track 3: Right Marginalia */}
-      <aside className="border-t border-border/60 lg:border-t-0 lg:border-l lg:border-border/80 px-5 py-6 sm:px-8 lg:px-6 lg:py-24 print:py-6">
+      {/* Track 3: Right Marginalia (folds below Track 2 at lg, side-by-side at xl) */}
+      <aside className="min-w-0 border-t border-border/60 lg:col-start-2 lg:border-t lg:border-border/80 lg:border-l-0 xl:col-start-3 xl:row-start-1 xl:border-t-0 xl:border-l px-4 py-6 sm:px-6 lg:px-10 lg:py-6 xl:px-6 xl:py-20 print:py-6">
         {marginalia ? (
-          <div className="lg:sticky lg:top-24 space-y-3">{marginalia}</div>
+          <div className="xl:sticky xl:top-24 space-y-3">{marginalia}</div>
         ) : null}
       </aside>
     </EditorialSectionReveal>
@@ -298,7 +298,7 @@ export function XiiSemester1View({
     locale === "en" ? "Self-Reflection" : "Refleksi Diri";
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] dark:bg-background text-foreground pb-16 print:bg-white print:text-black print:pb-8">
+    <div className="min-h-screen overflow-x-clip bg-[#FAF9F6] dark:bg-background text-foreground pb-16 print:bg-white print:text-black print:pb-8">
       {/* Preserved Sticky Sub-Navbar with Scroll-Linked Monochrome Ruler */}
       <div className="sticky top-0 z-30 border-b border-border/80 bg-[#FAF9F6]/90 dark:bg-background/90 backdrop-blur-xl shadow-sm print:hidden">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 py-2.5 pl-4 pr-36 sm:pl-6 sm:pr-44">
@@ -360,7 +360,7 @@ export function XiiSemester1View({
           }
         >
           <div className="grid items-start gap-10 lg:grid-cols-12 lg:gap-12">
-            <div className="lg:col-span-7 space-y-8">
+            <div className="min-w-0 lg:col-span-7 space-y-8">
               <EditorialTextReveal>
                 <div className="flex items-center gap-3 text-xs font-mono uppercase tracking-widest text-muted-foreground">
                   <span className="font-semibold text-blue-600 dark:text-blue-400 lg:hidden">
@@ -373,7 +373,7 @@ export function XiiSemester1View({
 
               {/* Display Lockup & Serif x Grotesque Pairing */}
               <EditorialTextReveal delay={0.06} className="space-y-3">
-                <h1 className="font-editorial text-5xl sm:text-6xl lg:text-7xl font-normal leading-[1.06] tracking-tight text-foreground">
+                <h1 className="font-editorial text-[clamp(2.35rem,5vw,4.75rem)] font-normal leading-[1.06] tracking-tight text-foreground break-words">
                   {mainDisplayTitle}
                 </h1>
                 <p className="font-mono text-xs sm:text-sm uppercase tracking-[0.22em] text-muted-foreground">
@@ -383,36 +383,36 @@ export function XiiSemester1View({
 
               {/* Editorial Spec Masthead Strip */}
               <EditorialTextReveal delay={0.12}>
-                <dl className="grid grid-cols-2 sm:grid-cols-4 gap-4 border-y border-border py-3.5">
-                  <div>
+                <dl className="flex flex-wrap gap-x-6 gap-y-3 border-y border-border py-3.5">
+                  <div className="min-w-0">
                     <dt className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
                       {t("nameLabel")}
                     </dt>
-                    <dd className="mt-1 font-display text-xs sm:text-sm font-semibold text-foreground">
+                    <dd className="mt-1 font-display text-xs sm:text-sm font-semibold text-foreground break-words">
                       {data.cover.name}
                     </dd>
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <dt className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
                       {t("classLabel")}
                     </dt>
-                    <dd className="mt-1 font-display text-xs sm:text-sm font-semibold text-foreground">
+                    <dd className="mt-1 font-display text-xs sm:text-sm font-semibold text-foreground break-words">
                       {data.cover.className}
                     </dd>
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <dt className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
                       {t("semesterLabel")}
                     </dt>
-                    <dd className="mt-1 font-display text-xs sm:text-sm font-semibold text-foreground">
+                    <dd className="mt-1 font-display text-xs sm:text-sm font-semibold text-foreground break-words">
                       SMT 01
                     </dd>
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <dt className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
                       {t("academicYearLabel")}
                     </dt>
-                    <dd className="mt-1 font-display text-xs sm:text-sm font-semibold text-foreground">
+                    <dd className="mt-1 font-display text-xs sm:text-sm font-semibold text-foreground break-words">
                       {data.cover.academicYear}
                     </dd>
                   </div>
@@ -421,17 +421,17 @@ export function XiiSemester1View({
 
               {/* Refined Editorial Pull Quote */}
               <EditorialTextReveal delay={0.18}>
-                <blockquote className="border-l-2 border-blue-600 dark:border-blue-400 pl-4 font-editorial italic text-xl sm:text-2xl leading-relaxed text-foreground/85">
+                <blockquote className="border-l-2 border-blue-600 dark:border-blue-400 pl-4 font-editorial italic text-xl sm:text-2xl leading-relaxed text-foreground/85 break-words">
                   &ldquo;{t("cover.pullQuote")}&rdquo;
                 </blockquote>
               </EditorialTextReveal>
             </div>
 
-            {/* Right-Bleed Curated Photo Plate */}
-            <div className="lg:col-span-5 lg:-mr-12">
+            {/* Curated Photo Plate (right-bleed only at xl >= 1280px) */}
+            <div className="min-w-0 lg:col-span-5 xl:-mr-12">
               <EditorialMediaFrame
                 enableParallax={Boolean(coverPhotoSrc)}
-                className="aspect-[3/4] w-full border border-border lg:border-r-0 bg-card"
+                className="aspect-[3/4] w-full border border-border xl:border-r-0 bg-card"
               >
                 {coverPhotoSrc ? (
                   /* eslint-disable-next-line @next/next/no-img-element */

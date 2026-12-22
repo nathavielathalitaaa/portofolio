@@ -844,7 +844,7 @@ export function XiiSemester1View({
                           ? t("sections.categoryCompetition")
                           : t("sections.categoryTraining")}
                       </span>
-                      <h3 className="mt-1 font-display text-xs sm:text-sm font-semibold leading-snug text-white blur-[3px] opacity-45 transition-all duration-300 group-hover:blur-0 group-hover:opacity-100 group-focus-visible:blur-0 group-focus-visible:opacity-100 line-clamp-2">
+                      <h3 className="mt-1 font-display text-xs sm:text-sm font-semibold leading-snug text-white opacity-95 transition-opacity duration-300 group-hover:opacity-100 line-clamp-2">
                         {titleText}
                       </h3>
                     </div>

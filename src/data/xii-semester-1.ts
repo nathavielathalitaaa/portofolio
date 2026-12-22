@@ -425,6 +425,33 @@ export const XII_SEMESTER_1_DATA: XiiSemester1Data = {
     ],
     items: [
       {
+        id: "emic-2026",
+        portfolioGroup: "competition",
+        subCategoryId: "business",
+        title: {
+          id: "Engineering Management Innovation Competition (EMIC) 2026",
+          en: "Engineering Management Innovation Competition (EMIC) 2026",
+        },
+        organizer: {
+          id: "FTI ITB & MTI ITB (MR Days 2026)",
+          en: "FTI ITB & MTI ITB (MR Days 2026)",
+        },
+        date: { id: "18 Oktober 2026", en: "October 18, 2026" },
+        achievement: {
+          id: "Peserta Babak Penyisihan",
+          en: "Preliminary Round Participant",
+        },
+        description: {
+          id: 'Berpartisipasi pada babak penyisihan Engineering Management Innovation Competition (EMIC) 2026 bertema "Redefining Value Through Sustainable Innovation".',
+          en: 'Participated in the preliminary round of the Engineering Management Innovation Competition (EMIC) 2026 themed "Redefining Value Through Sustainable Innovation".',
+        },
+        thumbPath: "/assets/semester-xii-1/certificates/thumbs/emic-2026.webp",
+        previewPath:
+          "/assets/semester-xii-1/certificates/previews/emic-2026.webp",
+        originalPath:
+          "/assets/semester-xii-1/certificates/competitions/emic-2026.jpg",
+      },
+      {
         id: "brand-ui-2026",
         portfolioGroup: "competition",
         subCategoryId: "business",
@@ -445,31 +472,6 @@ export const XII_SEMESTER_1_DATA: XiiSemester1Data = {
           "/assets/semester-xii-1/certificates/previews/brand-ui-2026.webp",
         originalPath:
           "/assets/semester-xii-1/certificates/competitions/brand-ui-2026.pdf",
-      },
-      {
-        id: "readerzen-temaram-2026",
-        portfolioGroup: "competition",
-        subCategoryId: "writing",
-        title: {
-          id: 'Lomba Menulis Cerpen Juni 2026 & Antologi "Temaram"',
-          en: 'Short Story Competition June 2026 & "Temaram" Anthology',
-        },
-        organizer: { id: "READERZEN", en: "READERZEN" },
-        date: { id: "Juni 2026", en: "June 2026" },
-        achievement: {
-          id: 'Pemenang Lomba Menulis Cerpen Juni 2026 & Penulis Buku "Temaram"',
-          en: 'Winner of June 2026 Short Story Competition & Author of "Temaram"',
-        },
-        description: {
-          id: 'Terpilih sebagai pemenang lomba menulis cerpen READERZEN Juni 2026 dan berkontribusi sebagai penulis buku antologi "Temaram".',
-          en: 'Selected winner of the READERZEN June 2026 short story competition and contributing author to the "Temaram" anthology book.',
-        },
-        thumbPath:
-          "/assets/semester-xii-1/certificates/thumbs/readerzen-temaram-2026.webp",
-        previewPath:
-          "/assets/semester-xii-1/certificates/previews/readerzen-temaram-2026.webp",
-        originalPath:
-          "/assets/semester-xii-1/certificates/competitions/readerzen-temaram-2026.pdf",
       },
       {
         id: "jagoan-hosting-2026",
@@ -495,32 +497,6 @@ export const XII_SEMESTER_1_DATA: XiiSemester1Data = {
           "/assets/semester-xii-1/certificates/previews/jagoan-hosting-2026.webp",
         originalPath:
           "/assets/semester-xii-1/certificates/competitions/jagoan-hosting-2026.pdf",
-      },
-      {
-        id: "national-bmc-2026",
-        portfolioGroup: "competition",
-        subCategoryId: "business",
-        title: {
-          id: "National BMC Competition 2026",
-          en: "National BMC Competition 2026",
-        },
-        organizer: {
-          id: "Halo Mentor Indonesia",
-          en: "Halo Mentor Indonesia",
-        },
-        date: { id: "2026", en: "2026" },
-        achievement: { id: "Peserta", en: "Participant" },
-        description: {
-          id: "Berpartisipasi dalam penyusunan dan presentasi Business Model Canvas pada kompetisi bisnis tingkat nasional.",
-          en: "Participated in developing and pitching a Business Model Canvas at the national business competition.",
-        },
-        thumbPath:
-          "/assets/semester-xii-1/certificates/thumbs/national-bmc-2026.webp",
-        previewPath:
-          "/assets/semester-xii-1/certificates/previews/national-bmc-2026.webp",
-        originalPath:
-          "/assets/semester-xii-1/certificates/competitions/national-bmc-2026.pdf",
-        externalReference: "https://canva.link/1yry4epyr27n0s1",
       },
       {
         id: "empower-esco-2026",

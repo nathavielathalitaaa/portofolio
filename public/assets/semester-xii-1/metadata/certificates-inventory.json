@@ -1,12 +1,28 @@
 {
   "generatedAt": "2026-12-22",
   "owner": "Nathaviela Thalita Kirana",
-  "totalCertificates": 14,
+  "totalCertificates": 13,
   "counts": {
     "competition": 6,
-    "training": 8
+    "training": 8,
+    "competitions": 5
   },
   "certificates": [
+    {
+      "id": "emic-2026",
+      "originalFilename": "Nathaviela Thalita Kirana_Sertifikat penghargaan (Certificate of Achievement) yang diterbitkan oleh Fakultas Teknologi Industri Institut Teknologi Bandung (FTI ITB) bersama Keluarga Mahasiswa Teknik Industri ITB (MTI).jpg",
+      "displayTitle": "Engineering Management Innovation Competition (EMIC) 2026",
+      "issuingInstitution": "Fakultas Teknologi Industri ITB (FTI ITB) & MTI ITB",
+      "activityName": "Engineering Management Innovation Competition (EMIC) 2026 — MR Days",
+      "date": "18 Oktober 2026",
+      "category": "competition",
+      "achievement": "Peserta Babak Penyisihan",
+      "description": "Kompetisi inovasi manajemen rekayasa tingkat nasional bertema Redefining Value Through Sustainable Innovation.",
+      "confidence": "high",
+      "relativeAssetPath": "/assets/semester-xii-1/certificates/competitions/emic-2026.jpg",
+      "previewAssetPath": "/assets/semester-xii-1/certificates/previews/emic-2026.webp",
+      "thumbAssetPath": "/assets/semester-xii-1/certificates/thumbs/emic-2026.webp"
+    },
     {
       "id": "brand-ui-2026",
       "originalFilename": "Nathaviela Thalita Kirana_BRAND-UI.pdf",
@@ -24,22 +40,6 @@
       "externalReference": ""
     },
     {
-      "id": "readerzen-temaram-2026",
-      "originalFilename": "Nathaviela Thalita Kirana(1).pdf",
-      "displayTitle": "Lomba Menulis Cerpen Juni 2026 & Antologi \"Temaram\"",
-      "issuingInstitution": "READERZEN",
-      "activityName": "Lomba Menulis Cerpen Juni 2026 — Antologi Temaram",
-      "date": "Juni 2026",
-      "category": "competition",
-      "achievement": "Pemenang Lomba Menulis Cerpen Juni 2026 & Penulis Buku \"Temaram\"",
-      "description": "Terpilih sebagai pemenang lomba menulis cerpen READERZEN Juni 2026 dan berkontribusi sebagai penulis buku antologi \"Temaram\".",
-      "confidence": "high",
-      "relativeAssetPath": "/assets/semester-xii-1/certificates/competitions/readerzen-temaram-2026.pdf",
-      "thumbPath": "/assets/semester-xii-1/certificates/thumbs/readerzen-temaram-2026.webp",
-      "previewPath": "/assets/semester-xii-1/certificates/previews/readerzen-temaram-2026.webp",
-      "externalReference": ""
-    },
-    {
       "id": "jagoan-hosting-2026",
       "originalFilename": "Nathaviela Thalita Kirana-Jagoan Hosting.pdf",
       "displayTitle": "Jagoan Hosting Innovation Competition 2026",
@@ -54,22 +54,6 @@
       "thumbPath": "/assets/semester-xii-1/certificates/thumbs/jagoan-hosting-2026.webp",
       "previewPath": "/assets/semester-xii-1/certificates/previews/jagoan-hosting-2026.webp",
       "externalReference": ""
-    },
-    {
-      "id": "national-bmc-2026",
-      "originalFilename": "Sertifikat Peserta National BMC Competition 2026-46.pdf",
-      "displayTitle": "National BMC Competition 2026",
-      "issuingInstitution": "Halo Mentor Indonesia",
-      "activityName": "National Business Model Canvas (BMC) Competition 2026",
-      "date": "2026",
-      "category": "competition",
-      "achievement": "Peserta",
-      "description": "Berpartisipasi dalam penyusunan dan presentasi Business Model Canvas pada kompetisi bisnis tingkat nasional.",
-      "confidence": "high",
-      "relativeAssetPath": "/assets/semester-xii-1/certificates/competitions/national-bmc-2026.pdf",
-      "thumbPath": "/assets/semester-xii-1/certificates/thumbs/national-bmc-2026.webp",
-      "previewPath": "/assets/semester-xii-1/certificates/previews/national-bmc-2026.webp",
-      "externalReference": "https://canva.link/1yry4epyr27n0s1"
     },
     {
       "id": "empower-esco-2026",

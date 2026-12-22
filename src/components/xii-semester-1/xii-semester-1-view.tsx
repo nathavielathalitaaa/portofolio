@@ -507,14 +507,9 @@ export function XiiSemester1View({
           isActive={activeSection === "karakter"}
           marginalia={
             <div className="space-y-2">
-              <div className="flex items-center gap-2">
-                <span className="border border-blue-600/40 px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-blue-600 dark:border-blue-400/40 dark:text-blue-400">
-                  {t("sections.refAnchorB")}
-                </span>
-                <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-                  {t("sidenotes.hydroLabel")}
-                </p>
-              </div>
+              <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                {t("sidenotes.hydroLabel")}
+              </p>
               <p className="font-editorial italic text-base leading-relaxed text-muted-foreground">
                 {t("sidenotes.hydroText")}
               </p>
@@ -530,9 +525,6 @@ export function XiiSemester1View({
           <div className="space-y-12">
             <EditorialStaggerGroup className="space-y-8">
               <EditorialStaggerItem className="space-y-2">
-                <span className="inline-block border border-blue-600/40 px-2 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-blue-600 dark:border-blue-400/40 dark:text-blue-400">
-                  {t("sections.refAnchorB")}
-                </span>
                 <h3 className="font-display text-2xl sm:text-3xl font-bold leading-snug tracking-tight text-foreground">
                   {pickLocalized(data.characterAchievement.title, locale)}
                 </h3>

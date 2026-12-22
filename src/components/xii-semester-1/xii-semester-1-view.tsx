@@ -523,48 +523,32 @@ export function XiiSemester1View({
               ? pickLocalized(activeEntry.content, locale).trim()
               : "";
             return (
-              <div className="space-y-6">
-                <div className="space-y-2">
-                  <div className="flex items-center gap-2">
-                    <span className="border border-blue-600/40 px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-blue-600 dark:border-blue-400/40 dark:text-blue-400">
-                      {t("sections.refAnchorA")}
-                    </span>
-                    <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-                      {t("sidenotes.archiveLabel")}
+              <div className="space-y-2">
+                <p className="font-mono text-[10px] uppercase tracking-widest text-blue-600 dark:text-blue-400">
+                  {t("sections.ledgerInspectLabel")} · 0
+                  {selectedReflectionIndex + 1}
+                </p>
+                {activeEntry ? (
+                  <>
+                    <p className="font-display text-xs font-semibold text-foreground">
+                      {pickLocalized(activeEntry.label, locale)}
                     </p>
-                  </div>
-                  <p className="font-editorial italic text-base leading-relaxed text-muted-foreground">
-                    {t("sidenotes.archiveText")}
-                  </p>
-                </div>
-
-                <div className="border-t border-border/80 pt-4 space-y-2">
-                  <p className="font-mono text-[10px] uppercase tracking-widest text-blue-600 dark:text-blue-400">
-                    {t("sections.ledgerInspectLabel")} · 0
-                    {selectedReflectionIndex + 1}
-                  </p>
-                  {activeEntry ? (
-                    <>
-                      <p className="font-display text-xs font-semibold text-foreground">
-                        {pickLocalized(activeEntry.label, locale)}
-                      </p>
-                      <p
-                        className={cn(
-                          "text-xs leading-relaxed",
-                          activeEntryText
-                            ? "text-foreground/90"
-                            : "italic text-muted-foreground/80"
-                        )}
-                      >
-                        {activeEntryText || t("sections.refleksiPlaceholder")}
-                      </p>
-                    </>
-                  ) : (
-                    <p className="text-xs italic text-muted-foreground">
-                      {t("sections.ledgerEmptyHint")}
+                    <p
+                      className={cn(
+                        "text-xs leading-relaxed",
+                        activeEntryText
+                          ? "text-foreground/90"
+                          : "italic text-muted-foreground/80"
+                      )}
+                    >
+                      {activeEntryText || t("sections.refleksiPlaceholder")}
                     </p>
-                  )}
-                </div>
+                  </>
+                ) : (
+                  <p className="text-xs italic text-muted-foreground">
+                    {t("sections.ledgerEmptyHint")}
+                  </p>
+                )}
               </div>
             );
           })()}
@@ -619,11 +603,6 @@ export function XiiSemester1View({
                     </div>
 
                     <div className="flex shrink-0 items-center gap-2 pl-9 sm:pl-0 sm:pt-0.5">
-                      {entry.key === "biggest-achievement" ? (
-                        <span className="border border-blue-600/40 px-2 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-blue-600 dark:border-blue-400/40 dark:text-blue-400">
-                          {t("sections.refAnchorA")}
-                        </span>
-                      ) : null}
                       <span
                         className={cn(
                           "border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider",

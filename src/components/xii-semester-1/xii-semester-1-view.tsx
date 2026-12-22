@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import {
@@ -241,11 +241,6 @@ export function XiiSemester1View({
   );
 
   const coverPhotoSrc = safeMediaUrl(data.cover.photoUrl);
-  const charSummary = pickLocalized(data.characterAchievement.summary, locale);
-  const charReflection = pickLocalized(
-    data.characterAchievement.reflection,
-    locale
-  );
   const plantsText = data.characterAchievement.plants
     .map((p) => pickLocalized(p, locale))
     .join(" & ");
@@ -570,42 +565,6 @@ export function XiiSemester1View({
                     </dd>
                   </div>
                 </dl>
-              </EditorialStaggerItem>
-
-              <EditorialStaggerItem className="grid gap-6 sm:grid-cols-2 border-t border-border pt-6">
-                <div>
-                  <p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-                    {t("sections.characterSummaryLabel")}
-                  </p>
-                  <p
-                    className={cn(
-                      "mt-2 text-sm sm:text-base leading-relaxed",
-                      charSummary.trim()
-                        ? "text-foreground/90"
-                        : "italic text-muted-foreground/80"
-                    )}
-                  >
-                    {charSummary.trim() ||
-                      t("sections.characterSummaryPlaceholder")}
-                  </p>
-                </div>
-
-                <div>
-                  <p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-                    {t("sections.characterReflectionLabel")}
-                  </p>
-                  <p
-                    className={cn(
-                      "mt-2 text-sm sm:text-base leading-relaxed",
-                      charReflection.trim()
-                        ? "text-foreground/90"
-                        : "italic text-muted-foreground/80"
-                    )}
-                  >
-                    {charReflection.trim() ||
-                      t("sections.characterReflectionPlaceholder")}
-                  </p>
-                </div>
               </EditorialStaggerItem>
             </EditorialStaggerGroup>
 

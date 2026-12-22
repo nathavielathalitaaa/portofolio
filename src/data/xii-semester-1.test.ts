@@ -84,6 +84,18 @@ describe("xii-semester-1 verified data, metadata, & i18n", () => {
     expect(enMessages.XiiSemester1.sections.portfolioCountLabel).toContain(
       "{count}"
     );
+    expect(idMessages.XiiSemester1.cover.subKicker).toBe(
+      "Target Pengembangan Siswa"
+    );
+    expect(enMessages.XiiSemester1.cover.subKicker).toBe(
+      "Student Growth Targets"
+    );
+    expect(idMessages.XiiSemester1.colophon.exportZine).toBe(
+      "Ekspor Edisi PDF"
+    );
+    expect(enMessages.XiiSemester1.colophon.exportZine).toBe(
+      "Export Issue PDF"
+    );
 
     const idKeys = collectLeafKeys(
       idMessages.XiiSemester1 as Record<string, unknown>

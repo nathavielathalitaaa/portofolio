@@ -285,6 +285,24 @@
       "teacherLabel": "Pesan untuk Wali Kelas",
       "closingLabel": "Pernyataan Penutup",
       "messagePlaceholder": "Pesan untuk bagian ini belum ditulis."
+    },
+    "cover": {
+      "subKicker": "Target Pengembangan Siswa",
+      "plateTag": "FIG. 01 — ARCHIVE / CLASSROOM",
+      "plateCaption": "Dokumentasi identitas siswa XII SIJA 1 — Tahun Ajaran 2026/2027.",
+      "modePlate": "Plate",
+      "modeContactSheet": "Contact Sheet",
+      "pullQuote": "Menjadikan setiap proyek, kompetisi, dan refleksi sebagai arsip perkembangan yang terukur."
+    },
+    "sidenotes": {
+      "archiveLabel": "ARSIP SEMESTER",
+      "archiveText": "14 sertifikat terverifikasi & 7 dokumentasi video kegiatan.",
+      "hydroLabel": "CATATAN LINGKUNGAN",
+      "hydroText": "Pemanfaatan galon air bekas untuk budidaya tomat dan cabai."
+    },
+    "colophon": {
+      "exportZine": "Ekspor Edisi PDF",
+      "issueTag": "EDISI XII · SMT 01 · 2026/2027"
     }
   }
 }

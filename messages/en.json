@@ -286,6 +286,24 @@
       "teacherLabel": "Message for Homeroom Teacher",
       "closingLabel": "Closing Statement",
       "messagePlaceholder": "Message for this section has not been written yet."
+    },
+    "cover": {
+      "subKicker": "Student Growth Targets",
+      "plateTag": "FIG. 01 — ARCHIVE / CLASSROOM",
+      "plateCaption": "Student identity plate, XII SIJA 1 — Academic Year 2026/2027.",
+      "modePlate": "Plate",
+      "modeContactSheet": "Contact Sheet",
+      "pullQuote": "Turning every project, competition, and reflection into a measurable archive of growth."
+    },
+    "sidenotes": {
+      "archiveLabel": "SEMESTER ARCHIVE",
+      "archiveText": "14 verified certificates & 7 activity documentation clips.",
+      "hydroLabel": "FIELD NOTE",
+      "hydroText": "Repurposing used water gallons for tomato and chili cultivation."
+    },
+    "colophon": {
+      "exportZine": "Export Issue PDF",
+      "issueTag": "ISSUE XII · SMT 01 · 2026/2027"
     }
   }
 }

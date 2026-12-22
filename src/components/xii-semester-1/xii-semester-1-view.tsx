@@ -477,15 +477,6 @@ export function XiiSemester1View({
             number={t("sections.refleksiNumber")}
             title={t("sections.refleksiTitle")}
             subtitle={t("sections.refleksiSubtitle")}
-            action={
-              <Link
-                href="/xi-semester-2"
-                className="inline-flex items-center gap-1.5 border-b border-border pb-1 text-xs font-medium text-muted-foreground transition-colors hover:border-foreground hover:text-foreground print:hidden"
-              >
-                <span>{t("prevSemesterLink")}</span>
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              </Link>
-            }
           />
 
           <EditorialStaggerGroup className="grid grid-cols-1 md:grid-cols-2 border-t border-l border-border">

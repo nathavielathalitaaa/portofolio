@@ -50,29 +50,6 @@ const SECTION_IDS = [
   "pesan",
 ];
 
-const PROOF_STRIP_THUMBS = [
-  {
-    src: "/assets/semester-xii-1/certificates/thumbs/brand-ui-2026.webp",
-    alt: "BRAND UI 2026",
-  },
-  {
-    src: "/assets/semester-xii-1/certificates/thumbs/samsung-sic-batch8.webp",
-    alt: "Samsung Innovation Campus",
-  },
-  {
-    src: "/assets/semester-xii-1/certificates/thumbs/dicoding-dasar-ai.webp",
-    alt: "Dicoding Dasar AI",
-  },
-  {
-    src: "/assets/semester-xii-1/videos/posters/poster-1.webp",
-    alt: "Hydroponic Documentation 1",
-  },
-  {
-    src: "/assets/semester-xii-1/videos/posters/poster-6.webp",
-    alt: "Hydroponic Documentation 6",
-  },
-];
-
 function EditorialBand({
   id,
   number,
@@ -278,8 +255,6 @@ export function XiiSemester1View({
   const { reducedMotion } = usePerfProfile();
 
   const activeSection = useActiveSection(SECTION_IDS);
-  const [selectedReflectionIndex, setSelectedReflectionIndex] =
-    useState<number>(0);
   const [selectedCertificate, setSelectedCertificate] =
     useState<VerifiedCertificateItem | null>(null);
   const [selectedVideoIndex, setSelectedVideoIndex] = useState<number | null>(
@@ -509,49 +484,12 @@ export function XiiSemester1View({
           </div>
         </EditorialBand>
 
-        {/* 02. REFLEKSI UMUM (Ruled Ledger + Pull-Out Marginalia + Proof Strip) */}
+        {/* 02. REFLEKSI UMUM (Ruled Ledger) */}
         <EditorialBand
           id="refleksi"
           number={t("sections.refleksiNumber")}
           isActive={activeSection === "refleksi"}
           contentClassName="pb-20 sm:pb-28"
-          marginalia={(() => {
-            const activeEntry =
-              data.generalReflection[selectedReflectionIndex] ??
-              data.generalReflection[0];
-            const activeEntryText = activeEntry
-              ? pickLocalized(activeEntry.content, locale).trim()
-              : "";
-            return (
-              <div className="space-y-2">
-                <p className="font-mono text-[10px] uppercase tracking-widest text-blue-600 dark:text-blue-400">
-                  {t("sections.ledgerInspectLabel")} · 0
-                  {selectedReflectionIndex + 1}
-                </p>
-                {activeEntry ? (
-                  <>
-                    <p className="font-display text-xs font-semibold text-foreground">
-                      {pickLocalized(activeEntry.label, locale)}
-                    </p>
-                    <p
-                      className={cn(
-                        "text-xs leading-relaxed",
-                        activeEntryText
-                          ? "text-foreground/90"
-                          : "italic text-muted-foreground/80"
-                      )}
-                    >
-                      {activeEntryText || t("sections.refleksiPlaceholder")}
-                    </p>
-                  </>
-                ) : (
-                  <p className="text-xs italic text-muted-foreground">
-                    {t("sections.ledgerEmptyHint")}
-                  </p>
-                )}
-              </div>
-            );
-          })()}
         >
           <EditorialSectionHeader
             number={t("sections.refleksiNumber")}
@@ -562,27 +500,11 @@ export function XiiSemester1View({
           <EditorialStaggerGroup className="border-y border-border/80 divide-y divide-border/80">
             {data.generalReflection.map((entry, idx) => {
               const text = pickLocalized(entry.content, locale).trim();
-              const isSelected = selectedReflectionIndex === idx;
               return (
                 <EditorialStaggerItem key={entry.key}>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedReflectionIndex(idx)}
-                    aria-pressed={isSelected}
-                    className={cn(
-                      "group flex w-full flex-col gap-3 py-5 sm:py-6 px-2 sm:px-3 text-left transition-colors sm:flex-row sm:items-start sm:justify-between sm:gap-6 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                      isSelected ? "bg-secondary/40" : "hover:bg-secondary/20"
-                    )}
-                  >
+                  <div className="flex w-full flex-col gap-3 py-5 sm:py-6 px-2 sm:px-3 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
                     <div className="flex items-start gap-4 sm:gap-6 min-w-0">
-                      <span
-                        className={cn(
-                          "mt-0.5 shrink-0 font-mono text-xs tracking-widest",
-                          isSelected
-                            ? "font-semibold text-blue-600 dark:text-blue-400"
-                            : "text-muted-foreground"
-                        )}
-                      >
+                      <span className="mt-0.5 shrink-0 font-mono text-xs tracking-widest text-muted-foreground">
                         0{idx + 1}
                       </span>
                       <div className="min-w-0 space-y-1.5">
@@ -616,39 +538,11 @@ export function XiiSemester1View({
                           : t("sections.statusDraft")}
                       </span>
                     </div>
-                  </button>
+                  </div>
                 </EditorialStaggerItem>
               );
             })}
           </EditorialStaggerGroup>
-
-          {/* Proof Strip & Transition Buffer (02 -> 03) */}
-          <div className="mt-12 sm:mt-16 border-t border-border/80 pt-6 space-y-4">
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-              <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-                {t("sections.proofStripLabel")}
-              </span>
-              <span className="font-editorial italic text-sm text-muted-foreground">
-                {t("sections.transitionColophon")}
-              </span>
-            </div>
-            <div className="grid grid-cols-5 gap-2 sm:gap-3">
-              {PROOF_STRIP_THUMBS.map((thumb) => (
-                <div
-                  key={thumb.src}
-                  className="aspect-[4/3] overflow-hidden border border-border bg-card"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={safeMediaUrl(thumb.src)}
-                    alt={thumb.alt}
-                    loading="lazy"
-                    className="h-full w-full object-cover contrast-[1.03] saturate-[0.92]"
-                  />
-                </div>
-              ))}
-            </div>
-          </div>
         </EditorialBand>
 
         {/* 03. CAPAIAN KARAKTER (Typographic + 7-Video Editorial Gallery) */}

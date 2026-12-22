@@ -287,14 +287,6 @@ export function XiiSemester1View({
               );
             })}
           </nav>
-
-          <Link
-            href="/xi-semester-2"
-            className="hidden md:inline-flex shrink-0 items-center gap-1 border-b border-border/80 pb-0.5 text-xs font-medium text-muted-foreground transition-colors hover:border-foreground hover:text-foreground"
-          >
-            <span>{t("prevSemesterLink")}</span>
-            <ArrowUpRight className="h-3.5 w-3.5" />
-          </Link>
         </div>
         <EditorialScrollRuler />
       </div>

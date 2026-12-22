@@ -11,8 +11,17 @@ import {
   Expand,
   Image as ImageIcon,
   Play,
-  Printer,
 } from "lucide-react";
+import {
+  SiFastapi,
+  SiJavascript,
+  SiLaravel,
+  SiMysql,
+  SiOpencv,
+  SiPython,
+  SiReact,
+  SiTailwindcss,
+} from "react-icons/si";
 import {
   XII_SEMESTER_1_DATA,
   type VerifiedCertificateItem,
@@ -580,18 +589,31 @@ export function XiiSemester1View({
           isActive={activeSection === "tantangan"}
           marginalia={
             <div className="space-y-3 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-              <div>
-                <p className="text-foreground font-semibold">STACK INDEX</p>
-                <p className="mt-1 leading-relaxed">
-                  Laravel · React · YOLOv8 · Open API
-                </p>
+              <p className="text-foreground font-semibold">STACK INDEX</p>
+              <div className="grid grid-cols-4 gap-2.5 pt-0.5 text-foreground/85">
+                {[
+                  { Icon: SiLaravel, label: "Laravel" },
+                  { Icon: SiReact, label: "React" },
+                  { Icon: SiJavascript, label: "JavaScript" },
+                  { Icon: SiTailwindcss, label: "Tailwind CSS" },
+                  { Icon: SiPython, label: "Python" },
+                  { Icon: SiOpencv, label: "OpenCV / AI" },
+                  { Icon: SiFastapi, label: "FastAPI / Open API" },
+                  { Icon: SiMysql, label: "MySQL" },
+                ].map(({ Icon, label }) => (
+                  <span
+                    key={label}
+                    title={label}
+                    aria-label={label}
+                    className="inline-flex h-7 w-7 items-center justify-center border border-border/70 text-foreground/80 transition-colors hover:border-foreground/50 hover:text-foreground"
+                  >
+                    <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                  </span>
+                ))}
               </div>
-              <div className="border-t border-border/70 pt-2.5">
-                <p className="text-foreground font-semibold">LINKED PROOFS</p>
-                <p className="mt-1 leading-relaxed">
-                  SahabatBuku · DeployX · BQIS · DTP AI · SIMORA
-                </p>
-              </div>
+              <p className="pt-1 leading-relaxed text-muted-foreground">
+                Laravel · React · YOLOv8 · Open API
+              </p>
             </div>
           }
         >

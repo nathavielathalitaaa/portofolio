@@ -38,6 +38,13 @@ export interface SkillEntry {
   competencies: Localized<string>;
   description: Localized<string>;
   percentage?: number;
+  levelTag?: string;
+  proofs?: {
+    id: string;
+    label: string;
+    note: Localized<string>;
+    href?: string;
+  }[];
 }
 
 export interface PortfolioCategory {
@@ -235,10 +242,39 @@ export const XII_SEMESTER_1_DATA: XiiSemester1Data = {
           en: "Cross-role coordination: PM, Developer, UI/UX Designer",
         },
         description: {
-          id: "Proyek Kelompok & OSIS — Telah sukses memimpin penyelarasan peran dan komunikasi di dua proyek tim serta kepengurusan organisasi OSIS.",
-          en: "Group Projects & Student Council (OSIS) — Successfully led role alignment and communication across two team projects and student council leadership.",
+          id: "Proyek Kelompok & OSIS — Memimpin penyelarasan peran dan komunikasi di proyek tim serta kepengurusan OSIS.",
+          en: "Group Projects & Student Council (OSIS) — Led role alignment and communication across team projects and student council leadership.",
         },
         percentage: 85,
+        levelTag: "APPLIED",
+        proofs: [
+          {
+            id: "proof-deployx-team",
+            label: "DeployX — HRIS Sinergi",
+            note: {
+              id: "Koordinasi tim lintas peran dalam pengembangan sistem HRIS operasional hotel & villa.",
+              en: "Cross-role team coordination for the hotel & villa HRIS operations platform.",
+            },
+            href: "/#projects",
+          },
+          {
+            id: "proof-simora-team",
+            label: "SIMORA",
+            note: {
+              id: "Penyelarasan alur kerja antara kebutuhan pengguna, desain antarmuka, dan implementasi web.",
+              en: "Workflow alignment between user requirements, UI design, and web implementation.",
+            },
+            href: "/#projects",
+          },
+          {
+            id: "proof-osis",
+            label: "OSIS",
+            note: {
+              id: "Kepengurusan organisasi siswa dengan koordinasi program kerja dan komunikasi lintas divisi.",
+              en: "Student council leadership coordinating work programs and cross-division communication.",
+            },
+          },
+        ],
       },
       {
         id: "web-development",
@@ -251,10 +287,40 @@ export const XII_SEMESTER_1_DATA: XiiSemester1Data = {
           en: "Laravel · REST API · React · JavaScript",
         },
         description: {
-          id: "Proyek SahabatBuku & Portofolio — Berhasil mengintegrasikan fullstack Laravel dan React secara mandiri untuk platform SahabatBuku dan halaman portofolio.",
-          en: "SahabatBuku & Portfolio Projects — Independently integrated fullstack Laravel and React for the SahabatBuku platform and portfolio pages.",
+          id: "Proyek SahabatBuku, SIMORA & Portofolio — Mengintegrasikan fullstack Laravel, REST API, dan React secara mandiri.",
+          en: "SahabatBuku, SIMORA & Portfolio — Independently integrated fullstack Laravel, REST APIs, and React.",
         },
         percentage: 90,
+        levelTag: "CORE",
+        proofs: [
+          {
+            id: "proof-sahabatbuku",
+            label: "SahabatBuku",
+            note: {
+              id: "Platform pembelajaran Laravel + Open API dengan integrasi sumber belajar SIBI interaktif.",
+              en: "Laravel + Open API learning platform integrating interactive SIBI sign-language resources.",
+            },
+            href: "/#projects",
+          },
+          {
+            id: "proof-simora-web",
+            label: "SIMORA",
+            note: {
+              id: "Sistem informasi dan monitoring berbasis web untuk pengelolaan data terstruktur.",
+              en: "Web-based information and monitoring system for structured data management.",
+            },
+            href: "/#projects",
+          },
+          {
+            id: "proof-deployx-web",
+            label: "DeployX — HRIS Sinergi",
+            note: {
+              id: "Digitalisasi manajemen SDM melalui antarmuka web dan alur data terintegrasi.",
+              en: "HR management digitalization through web interfaces and integrated data flows.",
+            },
+            href: "/#projects",
+          },
+        ],
       },
       {
         id: "artificial-intelligence",
@@ -267,10 +333,40 @@ export const XII_SEMESTER_1_DATA: XiiSemester1Data = {
           en: "Object detection · Data scraping · AI-powered smart recap",
         },
         description: {
-          id: "Rekap Karyawan AI & Object Detector — Telah sukses mengimplementasikan deteksi objek YOLOv8 dan pemrosesan data karyawan cerdas berbasis kecerdasan buatan.",
-          en: "AI Employee Recap & Object Detector — Successfully implemented YOLOv8 object detection and intelligent AI-based employee data processing.",
+          id: "DTP AI Object Detector, BQIS & Rekap Karyawan AI — Mengimplementasikan YOLOv8 dan analisis data cerdas.",
+          en: "DTP AI Object Detector, BQIS & AI Employee Recap — Implemented YOLOv8 and intelligent data analysis.",
         },
         percentage: 80,
+        levelTag: "ACTIVE",
+        proofs: [
+          {
+            id: "proof-dtp-yolo",
+            label: "DTP AI Object Detector",
+            note: {
+              id: "Deteksi objek real-time YOLOv8, ROI, deteksi wajah, pengenalan emosi, dan monitoring FPS.",
+              en: "Real-time YOLOv8 object detection, ROI, face detection, emotion recognition, and live FPS monitoring.",
+            },
+            href: "/#projects",
+          },
+          {
+            id: "proof-bqis",
+            label: "BQIS",
+            note: {
+              id: "Intelligent Decision Support System untuk analisis kualitas biskuit berbasis data.",
+              en: "Intelligent Decision Support System for data-driven biscuit quality analysis.",
+            },
+            href: "/#projects",
+          },
+          {
+            id: "proof-hris-ai",
+            label: "Rekap Karyawan AI",
+            note: {
+              id: "Pemrosesan dan rekap data karyawan cerdas untuk mendukung evaluasi operasional.",
+              en: "Smart employee data processing and recap supporting operational evaluation.",
+            },
+            href: "/#projects",
+          },
+        ],
       },
       {
         id: "writing-literature",
@@ -283,10 +379,30 @@ export const XII_SEMESTER_1_DATA: XiiSemester1Data = {
           en: "Competitive short story writing alongside academic schedules",
         },
         description: {
-          id: "Lomba Cerpen & Karya Sastra — Telah menghasilkan beberapa karya sastra orisinal dan aktif berpartisipasi dalam ajang kepenulisan nasional.",
-          en: "Short Story Competitions & Literary Works — Produced multiple original literary works and actively participated in national writing competitions.",
+          id: "Lomba Cerpen & Karya Sastra — Menghasilkan karya sastra orisinal dan aktif di ajang kepenulisan nasional.",
+          en: "Short Story Competitions & Literary Works — Produced original literary works and participated in national writing competitions.",
         },
         percentage: 75,
+        levelTag: "LITERARY",
+        proofs: [
+          {
+            id: "proof-temaram",
+            label: 'Antologi "Temaram"',
+            note: {
+              id: "Pemenang Lomba Menulis Cerpen READERZEN Juni 2026 & penulis resmi buku antologi.",
+              en: "Winner of READERZEN June 2026 Short Story Competition & published anthology author.",
+            },
+            href: "#lomba",
+          },
+          {
+            id: "proof-nexus",
+            label: "NEXUS IMPACT 2026",
+            note: {
+              id: "Penghargaan Best Idea pada Kompetisi Esai Nasional PT Vetrion Amartya Indonesia.",
+              en: "Best Idea award at the NEXUS IMPACT 2026 National Essay Competition.",
+            },
+          },
+        ],
       },
     ],
   },

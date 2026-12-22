@@ -214,6 +214,9 @@ export function XiiSemester1View({
   const [selectedVideoIndex, setSelectedVideoIndex] = useState<number | null>(
     null
   );
+  const [activeProofBySkill, setActiveProofBySkill] = useState<
+    Record<string, string | null>
+  >({});
 
   const videos = data.visualDocumentation.videos;
   const activeVideo =
@@ -576,14 +579,20 @@ export function XiiSemester1View({
           number={t("sections.tantanganNumber")}
           isActive={activeSection === "tantangan"}
           marginalia={
-            <>
-              <p className="font-mono text-[10px] uppercase tracking-widest text-blue-600 dark:text-blue-400">
-                {t("sections.tantanganNumber")} · {t("nav.tantangan")}
-              </p>
-              <p className="font-editorial italic text-base leading-relaxed text-muted-foreground">
-                {t("sections.tantanganSubtitle")}
-              </p>
-            </>
+            <div className="space-y-3 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+              <div>
+                <p className="text-foreground font-semibold">STACK INDEX</p>
+                <p className="mt-1 leading-relaxed">
+                  Laravel · React · YOLOv8 · Open API
+                </p>
+              </div>
+              <div className="border-t border-border/70 pt-2.5">
+                <p className="text-foreground font-semibold">LINKED PROOFS</p>
+                <p className="mt-1 leading-relaxed">
+                  SahabatBuku · DeployX · BQIS · DTP AI · SIMORA
+                </p>
+              </div>
+            </div>
           }
         >
           <EditorialSectionHeader
@@ -593,9 +602,9 @@ export function XiiSemester1View({
           />
 
           <div className="grid gap-12 lg:grid-cols-12">
-            {/* Group A: Challenges & Solutions */}
+            {/* Group A: Challenges & Solutions (Numbered Editorial Ledger) */}
             <div className="lg:col-span-6 space-y-4">
-              <h3 className="font-display text-base sm:text-lg font-semibold text-foreground">
+              <h3 className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
                 {t("sections.challengesHeading")}
               </h3>
 
@@ -604,40 +613,45 @@ export function XiiSemester1View({
                   {t("sections.challengesEmpty")}
                 </div>
               ) : (
-                <EditorialStaggerGroup className="space-y-4">
-                  {data.challengesLearning.challenges.map((item) => {
+                <EditorialStaggerGroup className="border-y border-border/80 divide-y divide-border/80">
+                  {data.challengesLearning.challenges.map((item, idx) => {
                     const evidenceHref = safeHref(item.evidenceUrl);
                     const hasEvidence =
                       Boolean(item.evidenceUrl) && evidenceHref !== "#";
                     return (
                       <EditorialStaggerItem
                         key={item.id}
-                        className="border border-border bg-card/50 p-5 space-y-3"
+                        className="py-5 space-y-2.5"
                       >
-                        <h4 className="font-display text-sm sm:text-base font-semibold text-foreground">
-                          {pickLocalized(item.title, locale)}
-                        </h4>
-                        <p className="text-sm leading-relaxed text-muted-foreground">
+                        <div className="flex items-baseline gap-3">
+                          <span className="font-mono text-xs text-muted-foreground">
+                            0{idx + 1}
+                          </span>
+                          <h4 className="font-display text-sm sm:text-base font-semibold text-foreground">
+                            {pickLocalized(item.title, locale)}
+                          </h4>
+                        </div>
+                        <p className="pl-7 text-sm leading-relaxed text-muted-foreground">
                           {pickLocalized(item.description, locale)}
                         </p>
-                        <div className="border-t border-border pt-3">
-                          <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-                            {t("sections.solutionLabel")}
+                        <p className="pl-7 text-sm leading-relaxed text-foreground/90">
+                          <span className="mr-2 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                            → {t("sections.solutionLabel")}:
                           </span>
-                          <p className="mt-1 text-sm leading-relaxed text-foreground/90">
-                            {pickLocalized(item.solution, locale)}
-                          </p>
-                        </div>
+                          {pickLocalized(item.solution, locale)}
+                        </p>
                         {hasEvidence ? (
-                          <a
-                            href={evidenceHref}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 text-xs font-medium text-foreground underline underline-offset-4 hover:text-muted-foreground"
-                          >
-                            <span>{t("sections.evidenceLabel")}</span>
-                            <ArrowUpRight className="h-3.5 w-3.5" />
-                          </a>
+                          <div className="pl-7">
+                            <a
+                              href={evidenceHref}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 text-xs font-medium text-foreground underline underline-offset-4 hover:text-muted-foreground"
+                            >
+                              <span>{t("sections.evidenceLabel")}</span>
+                              <ArrowUpRight className="h-3.5 w-3.5" />
+                            </a>
+                          </div>
                         ) : null}
                       </EditorialStaggerItem>
                     );
@@ -646,9 +660,9 @@ export function XiiSemester1View({
               )}
             </div>
 
-            {/* Group B: Skills Learned */}
+            {/* Group B: Skills Learned (Hairline Editorial Index + Interactive Proof Chips) */}
             <div className="lg:col-span-6 space-y-4">
-              <h3 className="font-display text-base sm:text-lg font-semibold text-foreground">
+              <h3 className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
                 {t("sections.skillsHeading")}
               </h3>
 
@@ -657,40 +671,98 @@ export function XiiSemester1View({
                   {t("sections.skillsEmpty")}
                 </div>
               ) : (
-                <EditorialStaggerGroup className="space-y-4">
-                  {data.challengesLearning.skills.map((skill) => (
-                    <EditorialStaggerItem
-                      key={skill.id}
-                      className="border border-border bg-card/50 p-5 space-y-2.5"
-                    >
-                      <div className="flex items-baseline justify-between gap-3">
-                        <h4 className="font-display text-sm sm:text-base font-semibold text-foreground">
-                          {pickLocalized(skill.name, locale)}
-                        </h4>
-                        {typeof skill.percentage === "number" ? (
-                          <span className="font-mono text-xs text-muted-foreground">
-                            {skill.percentage}%
-                          </span>
-                        ) : null}
-                      </div>
-                      <p className="font-mono text-xs text-muted-foreground">
-                        {pickLocalized(skill.competencies, locale)}
-                      </p>
-                      <p className="text-sm leading-relaxed text-foreground/90">
-                        {pickLocalized(skill.description, locale)}
-                      </p>
-                      {typeof skill.percentage === "number" ? (
-                        <div className="h-1 w-full bg-secondary">
-                          <div
-                            className="h-full bg-blue-600 dark:bg-blue-500 transition-all duration-700"
-                            style={{
-                              width: `${Math.min(100, Math.max(0, skill.percentage))}%`,
-                            }}
-                          />
+                <EditorialStaggerGroup className="border-y border-border/80 divide-y divide-border/80">
+                  {data.challengesLearning.skills.map((skill) => {
+                    const activeProofId = activeProofBySkill[skill.id] ?? null;
+                    const activeProof =
+                      skill.proofs?.find((p) => p.id === activeProofId) ?? null;
+
+                    return (
+                      <EditorialStaggerItem
+                        key={skill.id}
+                        className="py-5 space-y-2.5"
+                      >
+                        <div className="flex items-baseline justify-between gap-3">
+                          <h4 className="font-display text-sm sm:text-base font-semibold text-foreground">
+                            {pickLocalized(skill.name, locale)}
+                          </h4>
+                          {typeof skill.percentage === "number" ? (
+                            <span className="shrink-0 font-mono text-[11px] tracking-wider text-muted-foreground">
+                              {skill.levelTag ? `${skill.levelTag} · ` : ""}
+                              {skill.percentage}%
+                            </span>
+                          ) : null}
                         </div>
-                      ) : null}
-                    </EditorialStaggerItem>
-                  ))}
+
+                        {typeof skill.percentage === "number" ? (
+                          <div className="h-[2px] w-full bg-border/70">
+                            <div
+                              className="h-full bg-foreground/80 transition-all duration-700"
+                              style={{
+                                width: `${Math.min(100, Math.max(0, skill.percentage))}%`,
+                              }}
+                            />
+                          </div>
+                        ) : null}
+
+                        <p className="font-mono text-[11px] text-muted-foreground">
+                          {pickLocalized(skill.competencies, locale)}
+                        </p>
+                        <p className="text-sm leading-relaxed text-foreground/90">
+                          {pickLocalized(skill.description, locale)}
+                        </p>
+
+                        {skill.proofs && skill.proofs.length > 0 ? (
+                          <div className="pt-1 space-y-2">
+                            <div className="flex flex-wrap gap-1.5">
+                              {skill.proofs.map((proof) => {
+                                const isSelected = activeProofId === proof.id;
+                                return (
+                                  <button
+                                    key={proof.id}
+                                    type="button"
+                                    onClick={() =>
+                                      setActiveProofBySkill((prev) => ({
+                                        ...prev,
+                                        [skill.id]: isSelected
+                                          ? null
+                                          : proof.id,
+                                      }))
+                                    }
+                                    className={cn(
+                                      "border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider transition-colors",
+                                      isSelected
+                                        ? "border-foreground bg-foreground text-background"
+                                        : "border-border text-muted-foreground hover:border-foreground/50 hover:text-foreground"
+                                    )}
+                                  >
+                                    {proof.label}
+                                  </button>
+                                );
+                              })}
+                            </div>
+
+                            {activeProof ? (
+                              <div className="border-l-2 border-foreground/60 pl-3 py-0.5 text-xs leading-relaxed text-muted-foreground">
+                                <span>
+                                  {pickLocalized(activeProof.note, locale)}
+                                </span>
+                                {activeProof.href ? (
+                                  <Link
+                                    href={activeProof.href}
+                                    className="ml-2 inline-flex items-center gap-0.5 font-mono text-[10px] uppercase tracking-wider text-foreground underline underline-offset-4"
+                                  >
+                                    {locale === "id" ? "Lihat" : "View"}
+                                    <ArrowUpRight className="h-3 w-3" />
+                                  </Link>
+                                ) : null}
+                              </div>
+                            ) : null}
+                          </div>
+                        ) : null}
+                      </EditorialStaggerItem>
+                    );
+                  })}
                 </EditorialStaggerGroup>
               )}
             </div>

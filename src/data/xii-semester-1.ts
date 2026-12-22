@@ -129,7 +129,10 @@ export const XII_SEMESTER_1_DATA: XiiSemester1Data = {
         id: "Pencapaian Terbesar Satu Semester",
         en: "Greatest Achievement This Semester",
       },
-      content: { id: "", en: "" },
+      content: {
+        id: "Menembus **babak final kompetisi besar tingkat nasional** (terkendala faktor eksternal pada tahap akhir)",
+        en: "Reached the **final round of a major national-level competition** (constrained by external factors in the final stage)",
+      },
     },
     {
       key: "next-focus",

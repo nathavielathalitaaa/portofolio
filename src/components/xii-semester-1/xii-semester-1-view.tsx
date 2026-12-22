@@ -519,7 +519,20 @@ export function XiiSemester1View({
                               : "italic text-muted-foreground/75"
                           )}
                         >
-                          {text || t("sections.refleksiPlaceholder")}
+                          {text
+                            ? text.split(/(\*\*[^*]+\*\*)/g).map((part, partIdx) =>
+                                part.startsWith("**") && part.endsWith("**") ? (
+                                  <strong
+                                    key={partIdx}
+                                    className="font-semibold text-foreground"
+                                  >
+                                    {part.slice(2, -2)}
+                                  </strong>
+                                ) : (
+                                  part
+                                )
+                              )
+                            : t("sections.refleksiPlaceholder")}
                         </p>
                       </div>
                     </div>

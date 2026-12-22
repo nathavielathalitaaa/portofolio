@@ -619,7 +619,7 @@ export function XiiSemester1View({
                     </div>
 
                     <div className="flex shrink-0 items-center gap-2 pl-9 sm:pl-0 sm:pt-0.5">
-                      {idx === 2 ? (
+                      {entry.key === "biggest-achievement" ? (
                         <span className="border border-blue-600/40 px-2 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-blue-600 dark:border-blue-400/40 dark:text-blue-400">
                           {t("sections.refAnchorA")}
                         </span>

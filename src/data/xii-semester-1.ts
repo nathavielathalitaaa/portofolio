@@ -161,8 +161,134 @@ export const XII_SEMESTER_1_DATA: XiiSemester1Data = {
     finalMediaUrl: "",
   },
   challengesLearning: {
-    challenges: [],
-    skills: [],
+    challenges: [
+      {
+        id: "team-communication",
+        title: {
+          id: "Komunikasi Tim",
+          en: "Team Communication",
+        },
+        description: {
+          id: "Mengelola koordinasi antara project manager, developer, dan desainer UI/UX yang kerap tumpang tindih dalam pembagian kerja.",
+          en: "Managing coordination across project managers, developers, and UI/UX designers where task division often overlapped.",
+        },
+        solution: {
+          id: "Menerapkan pembagian tugas terstruktur dan mengadakan sesi penyelarasan berkala untuk menyamakan alur kerja.",
+          en: "Applied structured task delegation and held regular alignment sessions to synchronize workflows.",
+        },
+      },
+      {
+        id: "coding-skill",
+        title: {
+          id: "Skill Coding",
+          en: "Coding Skills",
+        },
+        description: {
+          id: "Mempelajari Laravel, API, React, dan JavaScript di tengah padatnya tenggat pengerjaan tugas sekolah.",
+          en: "Learning Laravel, APIs, React, and JavaScript amid tight school assignment deadlines.",
+        },
+        solution: {
+          id: "Menyusun jadwal belajar pemrograman secara rutin di malam hari serta menerapkan langsung ke proyek praktis.",
+          en: "Scheduled consistent evening coding study sessions and applied concepts directly to practical projects.",
+        },
+      },
+      {
+        id: "ai-enthusiast",
+        title: {
+          id: "AI Enthusiast",
+          en: "AI Enthusiast",
+        },
+        description: {
+          id: "Mengeksplorasi deteksi objek, korelasi fitur, scraping data, dan sistem rekap karyawan berbasis AI dengan waktu belajar yang terbatas.",
+          en: "Exploring object detection, feature correlation, data scraping, and AI-based employee recap systems with limited study time.",
+        },
+        solution: {
+          id: "Menggunakan model prapelatihan (pre-trained) yang disesuaikan secara efisien guna meminimalkan durasi riset.",
+          en: "Leveraged pre-trained models adapted efficiently to minimize research time.",
+        },
+      },
+      {
+        id: "creative-writing",
+        title: {
+          id: "Karya Tulis",
+          en: "Creative Writing",
+        },
+        description: {
+          id: "Mengikuti beberapa lomba cerpen yang kerap berbenturan dengan tenggat sekolah.",
+          en: "Participating in multiple short story competitions that frequently overlapped with school deadlines.",
+        },
+        solution: {
+          id: "Menyelesaikan prioritas tugas akademik terlebih dahulu sebelum mengalokasikan waktu menulis fiksi secara konsisten.",
+          en: "Prioritized completing academic assignments first before dedicating consistent time to fiction writing.",
+        },
+      },
+    ],
+    skills: [
+      {
+        id: "team-collaboration",
+        name: {
+          id: "Komunikasi & Kolaborasi Tim",
+          en: "Team Communication & Collaboration",
+        },
+        competencies: {
+          id: "Koordinasi lintas peran: PM, Developer, UI/UX Designer",
+          en: "Cross-role coordination: PM, Developer, UI/UX Designer",
+        },
+        description: {
+          id: "Proyek Kelompok & OSIS — Telah sukses memimpin penyelarasan peran dan komunikasi di dua proyek tim serta kepengurusan organisasi OSIS.",
+          en: "Group Projects & Student Council (OSIS) — Successfully led role alignment and communication across two team projects and student council leadership.",
+        },
+        percentage: 85,
+      },
+      {
+        id: "web-development",
+        name: {
+          id: "Web Development",
+          en: "Web Development",
+        },
+        competencies: {
+          id: "Laravel · REST API · React · JavaScript",
+          en: "Laravel · REST API · React · JavaScript",
+        },
+        description: {
+          id: "Proyek SahabatBuku & Portofolio — Berhasil mengintegrasikan fullstack Laravel dan React secara mandiri untuk platform SahabatBuku dan halaman portofolio.",
+          en: "SahabatBuku & Portfolio Projects — Independently integrated fullstack Laravel and React for the SahabatBuku platform and portfolio pages.",
+        },
+        percentage: 90,
+      },
+      {
+        id: "artificial-intelligence",
+        name: {
+          id: "Kecerdasan Buatan (AI)",
+          en: "Artificial Intelligence (AI)",
+        },
+        competencies: {
+          id: "Deteksi objek · Scraping data · Rekap cerdas berbasis AI",
+          en: "Object detection · Data scraping · AI-powered smart recap",
+        },
+        description: {
+          id: "Rekap Karyawan AI & Object Detector — Telah sukses mengimplementasikan deteksi objek YOLOv8 dan pemrosesan data karyawan cerdas berbasis kecerdasan buatan.",
+          en: "AI Employee Recap & Object Detector — Successfully implemented YOLOv8 object detection and intelligent AI-based employee data processing.",
+        },
+        percentage: 80,
+      },
+      {
+        id: "writing-literature",
+        name: {
+          id: "Karya Tulis",
+          en: "Creative Writing",
+        },
+        competencies: {
+          id: "Penulisan cerpen kompetitif di tengah jadwal akademik",
+          en: "Competitive short story writing alongside academic schedules",
+        },
+        description: {
+          id: "Lomba Cerpen & Karya Sastra — Telah menghasilkan beberapa karya sastra orisinal dan aktif berpartisipasi dalam ajang kepenulisan nasional.",
+          en: "Short Story Competitions & Literary Works — Produced multiple original literary works and actively participated in national writing competitions.",
+        },
+        percentage: 75,
+      },
+    ],
   },
   competitions: {
     categories: [

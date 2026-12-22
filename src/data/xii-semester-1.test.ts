@@ -66,9 +66,24 @@ describe("xii-semester-1 verified data, metadata, & i18n", () => {
     });
   });
 
+  it("keeps hydroponic character achievement media slots empty", () => {
+    expect(XII_SEMESTER_1_DATA.characterAchievement.mainMediaUrl).toBe("");
+    expect(XII_SEMESTER_1_DATA.characterAchievement.finalMediaUrl).toBe("");
+    expect(XII_SEMESTER_1_DATA.characterAchievement.plants).toHaveLength(2);
+  });
+
   it("keeps XiiSemester1 and Nav.xiiSemester1 keys 1-to-1 between id.json and en.json", () => {
     expect(idMessages.Nav.xiiSemester1).toBe("XII Semester 1");
     expect(enMessages.Nav.xiiSemester1).toBe("XII Semester 1");
+
+    expect(idMessages.XiiSemester1.sections.pesanNumber).toBe("06");
+    expect(enMessages.XiiSemester1.sections.pesanNumber).toBe("06");
+    expect(idMessages.XiiSemester1.sections.portfolioCountLabel).toContain(
+      "{count}"
+    );
+    expect(enMessages.XiiSemester1.sections.portfolioCountLabel).toContain(
+      "{count}"
+    );
 
     const idKeys = collectLeafKeys(
       idMessages.XiiSemester1 as Record<string, unknown>

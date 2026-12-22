@@ -6,6 +6,9 @@
     "projects": "Proyek",
     "semester2": "Refleksi Semester 2",
     "semester1": "Refleksi Semester 1",
+    "semesterReports": "Laporan Semester",
+    "xiSemester1": "XI Semester 1",
+    "xiSemester2": "XI Semester 2",
     "contact": "Kontak",
     "menu": "Menu",
     "close": "Tutup",
@@ -73,8 +76,8 @@
   "Footer": {
     "rights": "Hak cipta dilindungi.",
     "attribution": "Terinspirasi & diadaptasi dari template MIT",
-    "semester2Link": "Refleksi Semester 2",
-    "semester1Link": "Refleksi Semester 1 ↗",
+    "semester2Link": "XI Semester 2",
+    "semester1Link": "XI Semester 1 ↗",
     "adminLink": "Kelola"
   },
   "Semester2": {

@@ -6,6 +6,9 @@
     "projects": "Projects",
     "semester2": "Semester 2 Reflection",
     "semester1": "Semester 1 Reflection",
+    "semesterReports": "Semester Reports",
+    "xiSemester1": "XI Semester 1",
+    "xiSemester2": "XI Semester 2",
     "contact": "Contact",
     "menu": "Menu",
     "close": "Close",
@@ -73,8 +76,8 @@
   "Footer": {
     "rights": "All rights reserved.",
     "attribution": "Inspired by & adapted from MIT-licensed",
-    "semester2Link": "Semester 2 Reflection",
-    "semester1Link": "Semester 1 Reflection ↗",
+    "semester2Link": "XI Semester 2",
+    "semester1Link": "XI Semester 1 ↗",
     "adminLink": "Manage"
   },
   "Semester2": {

@@ -7,18 +7,13 @@ import { usePortfolio } from "@/contexts/portfolio-context";
 import { safeHref } from "@/lib/sanitize";
 import { cn } from "@/lib/utils";
 import { height } from "../anim";
-import Body, { type NavLinkItem } from "./body/body";
+import Body, { type NavLinkItem, type SelectedLinkState } from "./body/body";
 import NavFooter from "./footer/footer";
 import NavImage from "./image/image";
 import styles from "./style.module.scss";
 
 interface NavProps {
   setIsActive: (isActive: boolean) => void;
-}
-
-interface SelectedLinkState {
-  isActive: boolean;
-  index: number;
 }
 
 const Nav: React.FC<NavProps> = ({ setIsActive }) => {
@@ -52,15 +47,21 @@ const Nav: React.FC<NavProps> = ({ setIsActive }) => {
         thumbnail: "/assets/HRIS_SINERGI.png",
       },
       {
-        title: t("semester2"),
-        href: "/semester-2",
+        title: t("semesterReports"),
         thumbnail: "/assets/IDENTITAS_SEMESTER2.png",
-      },
-      {
-        title: `${t("semester1")} ↗`,
-        href: safeHref(config.semester1Url),
-        thumbnail: "/assets/about1.jpeg",
-        external: true,
+        children: [
+          {
+            title: `${t("xiSemester1")} ↗`,
+            href: safeHref(config.semester1Url),
+            thumbnail: "/assets/about1.jpeg",
+            external: true,
+          },
+          {
+            title: t("xiSemester2"),
+            href: "/semester-2",
+            thumbnail: "/assets/IDENTITAS_SEMESTER2.png",
+          },
+        ],
       },
       {
         title: t("contact"),
@@ -70,6 +71,11 @@ const Nav: React.FC<NavProps> = ({ setIsActive }) => {
     ],
     [t, config.semester1Url]
   );
+
+  const previewSrc =
+    selectedLink.thumbnail ??
+    links[selectedLink.index]?.thumbnail ??
+    "/assets/profile.png";
 
   return (
     <motion.div
@@ -90,10 +96,7 @@ const Nav: React.FC<NavProps> = ({ setIsActive }) => {
           />
           <NavFooter />
         </div>
-        <NavImage
-          src={links[selectedLink.index]?.thumbnail ?? "/assets/profile.png"}
-          isActive={selectedLink.isActive}
-        />
+        <NavImage src={previewSrc} isActive={selectedLink.isActive} />
       </div>
     </motion.div>
   );

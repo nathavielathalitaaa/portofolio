@@ -35,7 +35,7 @@ function Footer() {
       <SocialMediaButtons />
 
       <nav className="flex flex-wrap items-center justify-center gap-2 sm:gap-4 z-10">
-        <Link href="/semester-2">
+        <Link href="/xi-semester-2">
           <Button variant="link" size="sm" className="text-xs">
             {t("semester2Link")}
           </Button>

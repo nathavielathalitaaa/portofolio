@@ -1,8 +1,5 @@
-import React from "react";
-import { Semester2View } from "@/components/semester2/semester2-view";
+import { redirect } from "next/navigation";
 
-export const dynamic = "force-dynamic";
-
-export default function Semester2Page() {
-  return <Semester2View />;
+export default function Semester2Redirect() {
+  redirect("/xi-semester-2");
 }

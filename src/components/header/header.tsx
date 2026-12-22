@@ -22,7 +22,10 @@ interface HeaderProps {
 const Header = ({ loader, githubStars }: HeaderProps) => {
   const [isActive, setIsActive] = useState<boolean>(false);
   const pathname = usePathname();
-  const isSemester2 = pathname?.startsWith("/semester-2") ?? false;
+  const isSemester2 =
+    (pathname?.startsWith("/xi-semester-2") ||
+      pathname?.startsWith("/semester-2")) ??
+    false;
   const isCompactFloating = isSemester2 && !isActive;
 
   const { config } = usePortfolio();

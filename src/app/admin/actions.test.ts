@@ -104,6 +104,7 @@ describe("admin auth guard & actions", () => {
 
     expect(result).toEqual({ ok: true });
     expect(mockRevalidatePath).toHaveBeenCalledWith("/", "layout");
+    expect(mockRevalidatePath).toHaveBeenCalledWith("/xi-semester-2");
     expect(mockRevalidatePath).toHaveBeenCalledWith("/semester-2");
   });
 

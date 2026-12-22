@@ -50,6 +50,7 @@ function isMissingColumnError(
 
 function revalidatePortfolioPaths() {
   revalidatePath("/", "layout");
+  revalidatePath("/xi-semester-2");
   revalidatePath("/semester-2");
   revalidatePath("/admin");
 }

@@ -14,7 +14,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1,
     },
     {
-      url: `${siteUrl}/semester-2`,
+      url: `${siteUrl}/xi-semester-2`,
       changeFrequency: "monthly",
       priority: 0.9,
     },

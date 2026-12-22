@@ -833,27 +833,12 @@ export function XiiSemester1View({
           </EditorialStaggerGroup>
         </EditorialBand>
 
-        {/* 06. KESAN & PESAN + PRINT-TO-ZINE COLOPHON */}
+        {/* 06. KESAN & PESAN */}
         <EditorialBand
           id="pesan"
           number={t("sections.pesanNumber")}
           isActive={activeSection === "pesan"}
           noBottomBorder
-          marginalia={
-            <div className="space-y-4">
-              <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-                {t("colophon.issueTag")}
-              </p>
-              <button
-                type="button"
-                onClick={() => window.print()}
-                className="inline-flex w-fit items-center gap-2 border border-border bg-card px-4 py-2 font-mono text-xs font-medium text-foreground transition-colors hover:border-blue-600/50 hover:text-blue-600 dark:hover:border-blue-400/50 dark:hover:text-blue-400 print:hidden"
-              >
-                <Printer className="h-3.5 w-3.5" />
-                <span>{t("colophon.exportZine")}</span>
-              </button>
-            </div>
-          }
         >
           <EditorialSectionHeader
             number={t("sections.pesanNumber")}

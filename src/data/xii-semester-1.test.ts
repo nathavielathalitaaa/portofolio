@@ -29,11 +29,11 @@ describe("xii-semester-1 verified data, metadata, & i18n", () => {
     expect(XII_SEMESTER_1_DATA.generalReflection).toHaveLength(3);
   });
 
-  it("includes all 13 verified certificates (5 competitions + 8 training) matching inventory", () => {
+  it("includes all 14 verified certificates (5 competitions + 9 training) matching inventory", () => {
     expect(XII_SEMESTER_1_DATA.competitions.items).toHaveLength(5);
-    expect(XII_SEMESTER_1_DATA.trainingPrograms.items).toHaveLength(8);
-    expect(inventory.totalCertificates).toBe(13);
-    expect(inventory.certificates).toHaveLength(13);
+    expect(XII_SEMESTER_1_DATA.trainingPrograms.items).toHaveLength(9);
+    expect(inventory.totalCertificates).toBe(14);
+    expect(inventory.certificates).toHaveLength(14);
 
     for (const item of [
       ...XII_SEMESTER_1_DATA.competitions.items,

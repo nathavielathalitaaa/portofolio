@@ -596,6 +596,34 @@ export const XII_SEMESTER_1_DATA: XiiSemester1Data = {
           "/assets/semester-xii-1/certificates/training/samsung-sic-batch8.pdf",
       },
       {
+        id: "samsung-sic-batch8-iot",
+        portfolioGroup: "training",
+        subCategoryId: "programming",
+        title: {
+          id: "Samsung Innovation Campus Batch 8 — Stage 2: Internet of Things",
+          en: "Samsung Innovation Campus Batch 8 — Stage 2: Internet of Things",
+        },
+        organizer: {
+          id: "PT Samsung Electronics Indonesia",
+          en: "PT Samsung Electronics Indonesia",
+        },
+        date: { id: "1 Desember 2026", en: "December 1, 2026" },
+        achievement: {
+          id: "Selesai (22 Jam — Skor Akhir Individu 84)",
+          en: "Completed (22 Hours — Individual Final Score 84)",
+        },
+        description: {
+          id: "Menyelesaikan Stage 2: Internet of Things – Device and Hardware Discovery (22 jam) meliputi ESP32, sensor input/output, komunikasi serial, MQTT & HiveMQ, Python Dashboard, dan Mini IoT Project.",
+          en: "Completed Stage 2: Internet of Things – Device and Hardware Discovery (22 hours) covering ESP32, input/output sensors, serial communication, MQTT & HiveMQ, Python Dashboard, and a Mini IoT Project.",
+        },
+        thumbPath:
+          "/assets/semester-xii-1/certificates/thumbs/samsung-sic-batch8-iot.webp",
+        previewPath:
+          "/assets/semester-xii-1/certificates/previews/samsung-sic-batch8-iot.webp",
+        originalPath:
+          "/assets/semester-xii-1/certificates/training/samsung-sic-batch8-iot.pdf",
+      },
+      {
         id: "samsung-sft-2026",
         portfolioGroup: "training",
         subCategoryId: "design",

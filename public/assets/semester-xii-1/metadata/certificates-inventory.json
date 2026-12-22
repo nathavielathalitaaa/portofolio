@@ -1,11 +1,10 @@
 {
   "generatedAt": "2026-12-22",
   "owner": "Nathaviela Thalita Kirana",
-  "totalCertificates": 13,
+  "totalCertificates": 14,
   "counts": {
-    "competition": 6,
-    "training": 8,
-    "competitions": 5
+    "competitions": 5,
+    "training": 9
   },
   "certificates": [
     {
@@ -102,6 +101,21 @@
       "thumbPath": "/assets/semester-xii-1/certificates/thumbs/samsung-sic-batch8.webp",
       "previewPath": "/assets/semester-xii-1/certificates/previews/samsung-sic-batch8.webp",
       "externalReference": ""
+    },
+    {
+      "id": "samsung-sic-batch8-iot",
+      "originalFilename": "60_Nathaviela Thalita Kirana-1.pdf",
+      "displayTitle": "Samsung Innovation Campus Batch 8 — Stage 2: IoT",
+      "issuingInstitution": "PT Samsung Electronics Indonesia",
+      "activityName": "Stage 2: Internet of Things – Device and Hardware Discovery",
+      "date": "1 Desember 2026",
+      "category": "training",
+      "achievement": "Selesai (22 Jam — Skor Akhir Individu 84)",
+      "description": "Menyelesaikan Stage 2: Internet of Things – Device and Hardware Discovery (22 jam) meliputi ESP32, sensor input/output, komunikasi serial, MQTT & HiveMQ, Python Dashboard, dan Mini IoT Project.",
+      "confidence": "high",
+      "relativeAssetPath": "/assets/semester-xii-1/certificates/training/samsung-sic-batch8-iot.pdf",
+      "previewAssetPath": "/assets/semester-xii-1/certificates/previews/samsung-sic-batch8-iot.webp",
+      "thumbAssetPath": "/assets/semester-xii-1/certificates/thumbs/samsung-sic-batch8-iot.webp"
     },
     {
       "id": "samsung-sft-2026",

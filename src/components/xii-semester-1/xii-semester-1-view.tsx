@@ -278,7 +278,7 @@ export function XiiSemester1View({
                   className={cn(
                     "shrink-0 rounded-full px-3 py-1 text-xs font-medium transition-colors",
                     isActive
-                      ? "bg-blue-600 text-white dark:bg-blue-500"
+                      ? "bg-primary text-primary-foreground"
                       : "bg-secondary/60 text-foreground/80 hover:bg-secondary hover:text-foreground"
                   )}
                 >

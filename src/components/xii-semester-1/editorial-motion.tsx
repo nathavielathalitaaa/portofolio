@@ -29,7 +29,7 @@ export function EditorialScrollRuler({ className }: { className?: string }) {
       aria-hidden="true"
       style={{ scaleX: scrollYProgress }}
       className={cn(
-        "h-[2px] w-full origin-left bg-blue-600 dark:bg-blue-500 print:hidden",
+        "h-[2px] w-full origin-left bg-foreground print:hidden",
         className
       )}
     />

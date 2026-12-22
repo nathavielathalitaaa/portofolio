@@ -537,20 +537,13 @@ export function XiiSemester1View({
                       </div>
                     </div>
 
-                    <div className="flex shrink-0 items-center gap-2 pl-9 sm:pl-0 sm:pt-0.5">
-                      <span
-                        className={cn(
-                          "border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider",
-                          text
-                            ? "border-foreground/30 text-foreground"
-                            : "border-border text-muted-foreground"
-                        )}
-                      >
-                        {text
-                          ? t("sections.statusFilled")
-                          : t("sections.statusDraft")}
-                      </span>
-                    </div>
+                    {!text && (
+                      <div className="flex shrink-0 items-center gap-2 pl-9 sm:pl-0 sm:pt-0.5">
+                        <span className="border border-border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                          {t("sections.statusDraft")}
+                        </span>
+                      </div>
+                    )}
                   </div>
                 </EditorialStaggerItem>
               );

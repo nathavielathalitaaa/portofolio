@@ -140,7 +140,10 @@ export const XII_SEMESTER_1_DATA: XiiSemester1Data = {
         id: "Fokus Perbaikan Berikutnya",
         en: "Next Focus for Improvement",
       },
-      content: { id: "", en: "" },
+      content: {
+        id: "Sinergi partner tim yang lebih solid serta ketangkasan bangkit dan bergerak cepat setelah evaluasi",
+        en: "Stronger team partner synergy along with the agility to bounce back and move quickly after evaluation",
+      },
     },
   ],
   characterAchievement: {

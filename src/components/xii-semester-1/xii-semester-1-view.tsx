@@ -397,10 +397,6 @@ export function XiiSemester1View({
                   </div>
                 )}
               </EditorialMediaFrame>
-
-              <p className="font-editorial italic text-sm text-muted-foreground">
-                {t("cover.plateCaption")}
-              </p>
             </div>
           </div>
         </EditorialSectionReveal>

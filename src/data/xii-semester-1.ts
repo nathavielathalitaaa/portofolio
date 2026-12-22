@@ -118,7 +118,10 @@ export const XII_SEMESTER_1_DATA: XiiSemester1Data = {
         id: "Target & Harapan Awal Kelas XII",
         en: "Initial Grade XII Goals & Expectations",
       },
-      content: { id: "", en: "" },
+      content: {
+        id: "Konsisten mempertahankan gelar Juara UKL kelas dan menaklukkan berbagai kompetisi tingkat nasional sebagai pijakan awal di kelas XII",
+        en: "Consistently maintaining the title of class UKL Champion and conquering various national-level competitions as an initial foothold in Grade XII",
+      },
     },
     {
       key: "biggest-achievement",

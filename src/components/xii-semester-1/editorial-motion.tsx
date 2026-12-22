@@ -79,8 +79,8 @@ export function EditorialSectionReveal({
       id={id}
       initial={{ opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-80px" }}
-      transition={{ duration: 0.6, ease: EDITORIAL_EASE }}
+      viewport={{ once: true, margin: "-90px" }}
+      transition={{ duration: 0.65, ease: EDITORIAL_EASE }}
       className={cn("scroll-mt-24", className)}
     >
       {children}
@@ -138,7 +138,8 @@ export function EditorialStaggerGroup({
         hidden: {},
         visible: {
           transition: {
-            staggerChildren: 0.08,
+            delayChildren: 0.08,
+            staggerChildren: 0.06,
           },
         },
       }}

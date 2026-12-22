@@ -1,33 +1,20 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import {
-  ArrowLeft,
-  ArrowUpRight,
-  Award,
-  ChevronLeft,
-  ChevronRight,
-  Expand,
-  FileText,
-  Image as ImageIcon,
-  Play,
-  Sprout,
-  X,
-} from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Image as ImageIcon } from "lucide-react";
 import {
   XII_SEMESTER_1_DATA,
   type VerifiedCertificateItem,
-  type VisualDocumentationVideo,
   type XiiSemester1Data,
 } from "@/data/xii-semester-1";
-import { usePerfProfile } from "@/hooks/use-perf-profile";
 import { normalizeLocale, pickLocalized } from "@/lib/i18n-utils";
 import { safeHref, safeMediaUrl } from "@/lib/sanitize";
 import { cn } from "@/lib/utils";
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogHeader,
@@ -48,7 +35,6 @@ const SECTION_IDS = [
   "karakter",
   "tantangan",
   "lomba",
-  "dokumentasi",
   "pesan",
 ];
 
@@ -64,7 +50,7 @@ function EditorialSectionHeader({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="mb-10 border-b border-border pb-6">
+    <EditorialTextReveal className="mb-12 sm:mb-16 border-b border-border pb-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <span className="font-mono text-xs tracking-widest text-muted-foreground">
@@ -79,99 +65,60 @@ function EditorialSectionHeader({
         </div>
         {action ? <div className="shrink-0">{action}</div> : null}
       </div>
-    </div>
+    </EditorialTextReveal>
   );
 }
 
-function ViewportVideoCard({
-  video,
-  label,
-  reducedMotion,
-  onOpen,
-  className,
-}: {
-  video: VisualDocumentationVideo;
-  label: string;
-  reducedMotion: boolean;
-  onOpen: () => void;
-  className?: string;
-}) {
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const containerRef = useRef<HTMLButtonElement>(null);
-  const [isVisible, setIsVisible] = useState(false);
-
-  const videoSrc = safeMediaUrl(video.src);
-  const posterSrc = safeMediaUrl(video.poster);
-
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el || typeof IntersectionObserver === "undefined") return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[0];
-        if (entry) {
-          setIsVisible(entry.isIntersecting);
-        }
-      },
-      { threshold: 0.35 }
-    );
-
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    const vid = videoRef.current;
-    if (!vid) return;
-
-    if (isVisible && !reducedMotion) {
-      const playPromise = vid.play();
-      if (playPromise && typeof playPromise.catch === "function") {
-        playPromise.catch(() => {
-          // Autoplay may be blocked by browser policy; poster remains visible.
-        });
-      }
-    } else {
-      vid.pause();
-    }
-  }, [isVisible, reducedMotion]);
-
+function BotanicalLineArt() {
   return (
-    <button
-      ref={containerRef}
-      type="button"
-      onClick={onOpen}
-      aria-label={label}
-      className={cn(
-        "group relative w-full overflow-hidden border border-border bg-card text-left transition-colors hover:border-foreground/40 focus:outline-none focus:ring-2 focus:ring-ring",
-        video.aspectRatio === "9/16" ? "aspect-[9/16]" : "aspect-video",
-        className
-      )}
+    <svg
+      viewBox="0 0 240 240"
+      fill="none"
+      aria-hidden="true"
+      className="h-44 w-44 sm:h-52 sm:w-52 text-foreground/70"
     >
-      <video
-        ref={videoRef}
-        src={videoSrc}
-        poster={posterSrc}
-        preload="none"
-        muted
-        loop
-        playsInline
-        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+      {/* Repurposed gallon vessel silhouette */}
+      <path
+        d="M84 52h72v16l18 20v104a12 12 0 0 1-12 12H78a12 12 0 0 1-12-12V88l18-20V52Z"
+        stroke="currentColor"
+        strokeWidth="1.5"
       />
-      <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between bg-gradient-to-b from-black/60 to-transparent px-3 py-2.5 text-white">
-        <span className="font-mono text-[10px] uppercase tracking-wider">
-          {Math.round(video.durationSeconds)}s
-        </span>
-        <span className="flex h-7 w-7 items-center justify-center border border-white/30 bg-black/50">
-          <Play className="h-3.5 w-3.5 fill-current pl-0.5" />
-        </span>
-      </div>
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 bg-gradient-to-t from-black/80 via-black/35 to-transparent px-3.5 py-3 text-white">
-        <span className="truncate text-xs font-medium">{label}</span>
-        <Expand className="h-3.5 w-3.5 shrink-0 opacity-80" />
-      </div>
-    </button>
+      <path d="M92 38h56v14H92V38Z" stroke="currentColor" strokeWidth="1.5" />
+      {/* Hydroponic water level */}
+      <path
+        d="M68 148c18-6 34 6 52 0s34-6 52 0"
+        stroke="currentColor"
+        strokeWidth="1.25"
+        strokeDasharray="4 4"
+      />
+      {/* Roots */}
+      <path
+        d="M120 132c-4 14-12 24-16 38M120 132c0 16 2 28 0 42M120 132c6 14 14 24 18 36"
+        stroke="currentColor"
+        strokeWidth="1.15"
+        strokeLinecap="round"
+      />
+      {/* Central stem & leaves */}
+      <path
+        d="M120 132V74"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+      <path
+        d="M120 108c-18-4-30-16-32-30 16 0 28 10 32 30Z"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M120 96c18-4 30-16 32-30-16 0-28 10-32 30Z"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+      <circle cx="120" cy="64" r="6" stroke="currentColor" strokeWidth="1.5" />
+    </svg>
   );
 }
 
@@ -183,16 +130,10 @@ export function XiiSemester1View({
   const rawLocale = useLocale();
   const locale = normalizeLocale(rawLocale);
   const t = useTranslations("XiiSemester1");
-  const { reducedMotion } = usePerfProfile();
 
   const activeSection = useActiveSection(SECTION_IDS);
-  const [activePortfolioTab, setActivePortfolioTab] = useState<
-    "competition" | "training"
-  >("competition");
-  const [selectedSubCategory, setSelectedSubCategory] = useState<string>("all");
   const [selectedCertificate, setSelectedCertificate] =
     useState<VerifiedCertificateItem | null>(null);
-  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   const navItems = useMemo(
     () => [
@@ -201,77 +142,25 @@ export function XiiSemester1View({
       { id: "karakter", label: t("nav.karakter") },
       { id: "tantangan", label: t("nav.tantangan") },
       { id: "lomba", label: t("nav.lomba") },
-      { id: "dokumentasi", label: t("nav.dokumentasi") },
       { id: "pesan", label: t("nav.pesan") },
     ],
     [t]
   );
 
-  const activeGroup =
-    activePortfolioTab === "competition"
-      ? data.competitions
-      : data.trainingPrograms;
-
-  const filteredPortfolioItems = useMemo(() => {
-    if (selectedSubCategory === "all") {
-      return activeGroup.items;
-    }
-    return activeGroup.items.filter(
-      (item) => item.subCategoryId === selectedSubCategory
-    );
-  }, [activeGroup.items, selectedSubCategory]);
-
-  const handleTabChange = (tab: "competition" | "training") => {
-    setActivePortfolioTab(tab);
-    setSelectedSubCategory("all");
-  };
-
-  const videos = data.visualDocumentation.videos;
-  const featuredVideo = videos.find((v) => v.featured) ?? videos[0] ?? null;
-  const secondaryVideos = videos.filter((v) => v.id !== featuredVideo?.id);
-
-  const closeLightbox = useCallback(() => {
-    setLightboxIndex(null);
-  }, []);
-
-  const showPrev = useCallback(() => {
-    setLightboxIndex((prev) => {
-      if (prev === null || videos.length === 0) return null;
-      return (prev - 1 + videos.length) % videos.length;
-    });
-  }, [videos.length]);
-
-  const showNext = useCallback(() => {
-    setLightboxIndex((prev) => {
-      if (prev === null || videos.length === 0) return null;
-      return (prev + 1) % videos.length;
-    });
-  }, [videos.length]);
-
-  useEffect(() => {
-    if (lightboxIndex === null) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") closeLightbox();
-      if (e.key === "ArrowLeft") showPrev();
-      if (e.key === "ArrowRight") showNext();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [lightboxIndex, closeLightbox, showPrev, showNext]);
-
-  const activeLightboxVideo: VisualDocumentationVideo | null =
-    lightboxIndex !== null && videos[lightboxIndex]
-      ? videos[lightboxIndex]
-      : null;
+  const allPortfolioItems = useMemo(
+    () => [...data.competitions.items, ...data.trainingPrograms.items],
+    [data.competitions.items, data.trainingPrograms.items]
+  );
 
   const coverPhotoSrc = safeMediaUrl(data.cover.photoUrl);
-  const charMainSrc = safeMediaUrl(data.characterAchievement.mainMediaUrl);
-  const charFinalSrc = safeMediaUrl(data.characterAchievement.finalMediaUrl);
   const charSummary = pickLocalized(data.characterAchievement.summary, locale);
   const charReflection = pickLocalized(
     data.characterAchievement.reflection,
     locale
   );
+  const plantsText = data.characterAchievement.plants
+    .map((p) => pickLocalized(p, locale))
+    .join(" & ");
 
   const closingEntries = [
     {
@@ -296,11 +185,8 @@ export function XiiSemester1View({
     },
   ];
 
-  const totalPortfolioCount =
-    data.competitions.items.length + data.trainingPrograms.items.length;
-
   return (
-    <div className="min-h-screen bg-background text-foreground pb-28">
+    <div className="min-h-screen bg-background text-foreground pb-32">
       {/* Preserved Sticky Sub-Navbar */}
       <div className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur-xl shadow-sm">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 py-2.5 pl-4 pr-36 sm:pl-6 sm:pr-44">
@@ -346,7 +232,7 @@ export function XiiSemester1View({
         </div>
       </div>
 
-      <main className="mx-auto max-w-6xl space-y-24 sm:space-y-32 px-4 pt-12 sm:px-6 sm:pt-16">
+      <main className="mx-auto max-w-6xl space-y-32 sm:space-y-44 px-4 pt-12 sm:px-6 sm:pt-16">
         {/* 01. COVER / IDENTITAS */}
         <EditorialSectionReveal id="cover">
           <div className="grid items-start gap-10 lg:grid-cols-12 lg:gap-12">
@@ -458,11 +344,9 @@ export function XiiSemester1View({
                   key={entry.key}
                   className="border-r border-b border-border bg-card/40 p-6 sm:p-8 transition-colors hover:bg-card/80"
                 >
-                  <div className="flex items-center justify-between gap-4">
-                    <span className="font-mono text-xs text-muted-foreground">
-                      0{idx + 1}
-                    </span>
-                  </div>
+                  <span className="font-mono text-xs text-muted-foreground">
+                    0{idx + 1}
+                  </span>
                   <h3 className="mt-3 font-display text-base sm:text-lg font-semibold text-foreground">
                     {pickLocalized(entry.label, locale)}
                   </h3>
@@ -482,7 +366,7 @@ export function XiiSemester1View({
           </EditorialStaggerGroup>
         </EditorialSectionReveal>
 
-        {/* 03. CAPAIAN KARAKTER */}
+        {/* 03. CAPAIAN KARAKTER (Typographic + Botanical Line-Art) */}
         <EditorialSectionReveal id="karakter">
           <EditorialSectionHeader
             number={t("sections.karakterNumber")}
@@ -490,119 +374,82 @@ export function XiiSemester1View({
             subtitle={t("sections.karakterSubtitle")}
           />
 
-          <div className="grid gap-10 lg:grid-cols-12">
-            <div className="lg:col-span-5 space-y-6">
-              <div className="border border-border bg-card/50 p-6 sm:p-7 space-y-5">
-                <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-muted-foreground">
-                  <Sprout className="h-4 w-4 text-foreground" />
-                  <span>{t("sections.plantsLabel")}</span>
-                </div>
-
-                <h3 className="font-display text-xl sm:text-2xl font-bold leading-snug text-foreground">
+          <div className="grid gap-10 lg:grid-cols-12 items-start">
+            <EditorialStaggerGroup className="lg:col-span-8 space-y-8">
+              <EditorialStaggerItem>
+                <h3 className="font-display text-2xl sm:text-3xl font-bold leading-snug tracking-tight text-foreground">
                   {pickLocalized(data.characterAchievement.title, locale)}
                 </h3>
+              </EditorialStaggerItem>
 
-                <div className="flex flex-wrap gap-2">
-                  {data.characterAchievement.plants.map((plant, idx) => (
-                    <span
-                      key={idx}
-                      className="border border-border bg-secondary/60 px-3 py-1 text-xs font-medium text-foreground"
-                    >
-                      {pickLocalized(plant, locale)}
-                    </span>
-                  ))}
+              <EditorialStaggerItem>
+                <dl className="grid grid-cols-1 sm:grid-cols-3 border-t border-l border-border">
+                  <div className="border-r border-b border-border p-4 sm:p-5">
+                    <dt className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                      {t("sections.plantsLabel")}
+                    </dt>
+                    <dd className="mt-1.5 font-display text-sm font-semibold text-foreground">
+                      {plantsText}
+                    </dd>
+                  </div>
+                  <div className="border-r border-b border-border p-4 sm:p-5">
+                    <dt className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                      {t("sections.karakterMediumLabel")}
+                    </dt>
+                    <dd className="mt-1.5 font-display text-sm font-semibold text-foreground">
+                      {t("sections.karakterMediumValue")}
+                    </dd>
+                  </div>
+                  <div className="border-r border-b border-border p-4 sm:p-5">
+                    <dt className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                      {t("sections.karakterScopeLabel")}
+                    </dt>
+                    <dd className="mt-1.5 font-display text-sm font-semibold text-foreground">
+                      {t("sections.karakterStatusValue")}
+                    </dd>
+                  </div>
+                </dl>
+              </EditorialStaggerItem>
+
+              <EditorialStaggerItem className="grid gap-6 sm:grid-cols-2 border-t border-border pt-6">
+                <div>
+                  <p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                    {t("sections.characterSummaryLabel")}
+                  </p>
+                  <p
+                    className={cn(
+                      "mt-2 text-sm sm:text-base leading-relaxed",
+                      charSummary.trim()
+                        ? "text-foreground/90"
+                        : "italic text-muted-foreground/80"
+                    )}
+                  >
+                    {charSummary.trim() ||
+                      t("sections.characterSummaryPlaceholder")}
+                  </p>
                 </div>
 
-                <div className="border-t border-border pt-4 space-y-4">
-                  <div>
-                    <p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-                      {t("sections.characterSummaryLabel")}
-                    </p>
-                    <p
-                      className={cn(
-                        "mt-1.5 text-sm leading-relaxed",
-                        charSummary.trim()
-                          ? "text-foreground/90"
-                          : "italic text-muted-foreground/80"
-                      )}
-                    >
-                      {charSummary.trim() ||
-                        t("sections.characterSummaryPlaceholder")}
-                    </p>
-                  </div>
-
-                  <div>
-                    <p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-                      {t("sections.characterReflectionLabel")}
-                    </p>
-                    <p
-                      className={cn(
-                        "mt-1.5 text-sm leading-relaxed",
-                        charReflection.trim()
-                          ? "text-foreground/90"
-                          : "italic text-muted-foreground/80"
-                      )}
-                    >
-                      {charReflection.trim() ||
-                        t("sections.characterReflectionPlaceholder")}
-                    </p>
-                  </div>
+                <div>
+                  <p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                    {t("sections.characterReflectionLabel")}
+                  </p>
+                  <p
+                    className={cn(
+                      "mt-2 text-sm sm:text-base leading-relaxed",
+                      charReflection.trim()
+                        ? "text-foreground/90"
+                        : "italic text-muted-foreground/80"
+                    )}
+                  >
+                    {charReflection.trim() ||
+                      t("sections.characterReflectionPlaceholder")}
+                  </p>
                 </div>
-              </div>
-            </div>
+              </EditorialStaggerItem>
+            </EditorialStaggerGroup>
 
-            <div className="lg:col-span-7 grid gap-6 sm:grid-cols-2">
-              <div className="space-y-2.5">
-                <p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-                  {t("sections.activityMediaLabel")}
-                </p>
-                <EditorialMediaFrame
-                  enableParallax={Boolean(charMainSrc)}
-                  className="aspect-[4/5] border border-border bg-card/40"
-                >
-                  {charMainSrc ? (
-                    /* eslint-disable-next-line @next/next/no-img-element */
-                    <img
-                      src={charMainSrc}
-                      alt={t("sections.activityMediaLabel")}
-                      className="h-full w-full object-cover transition-transform duration-700 hover:scale-[1.03]"
-                    />
-                  ) : (
-                    <div className="flex h-full w-full flex-col items-center justify-center gap-2 p-6 text-center">
-                      <ImageIcon className="h-5 w-5 text-muted-foreground" />
-                      <span className="text-xs text-muted-foreground">
-                        {t("sections.mediaPlaceholder")}
-                      </span>
-                    </div>
-                  )}
-                </EditorialMediaFrame>
-              </div>
-
-              <div className="space-y-2.5">
-                <p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-                  {t("sections.finalMediaLabel")}
-                </p>
-                <EditorialMediaFrame
-                  enableParallax={Boolean(charFinalSrc)}
-                  className="aspect-[4/5] border border-border bg-card/40"
-                >
-                  {charFinalSrc ? (
-                    /* eslint-disable-next-line @next/next/no-img-element */
-                    <img
-                      src={charFinalSrc}
-                      alt={t("sections.finalMediaLabel")}
-                      className="h-full w-full object-cover transition-transform duration-700 hover:scale-[1.03]"
-                    />
-                  ) : (
-                    <div className="flex h-full w-full flex-col items-center justify-center gap-2 p-6 text-center">
-                      <ImageIcon className="h-5 w-5 text-muted-foreground" />
-                      <span className="text-xs text-muted-foreground">
-                        {t("sections.mediaPlaceholder")}
-                      </span>
-                    </div>
-                  )}
-                </EditorialMediaFrame>
-              </div>
+            <div className="lg:col-span-4 flex items-center justify-center border border-border bg-card/30 p-8 sm:p-10">
+              <BotanicalLineArt />
             </div>
           </div>
         </EditorialSectionReveal>
@@ -720,221 +567,62 @@ export function XiiSemester1View({
           </div>
         </EditorialSectionReveal>
 
-        {/* 05. PORTOFOLIO LOMBA & KOMPETENSI */}
+        {/* 05. PORTOFOLIO LOMBA & KOMPETENSI (Unified 14-Entry Archive) */}
         <EditorialSectionReveal id="lomba">
           <EditorialSectionHeader
             number={t("sections.lombaNumber")}
             title={t("sections.lombaTitle")}
             subtitle={t("sections.lombaSubtitle")}
             action={
-              <div className="flex items-center gap-6 border border-border bg-card/50 px-4 py-2.5">
-                <div>
-                  <span className="block font-display text-lg font-bold text-foreground">
-                    {totalPortfolioCount}
-                  </span>
-                  <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                    {t("sections.totalLabel")}
-                  </span>
-                </div>
-                <div className="h-7 w-px bg-border" />
-                <div>
-                  <span className="block font-display text-lg font-bold text-foreground">
-                    {data.competitions.items.length}
-                  </span>
-                  <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                    {t("sections.competitionsTab")}
-                  </span>
-                </div>
-                <div className="h-7 w-px bg-border" />
-                <div>
-                  <span className="block font-display text-lg font-bold text-foreground">
-                    {data.trainingPrograms.items.length}
-                  </span>
-                  <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                    {t("sections.trainingsTab")}
-                  </span>
-                </div>
-              </div>
+              <span className="inline-block border border-border bg-card/50 px-3.5 py-1.5 font-mono text-xs text-muted-foreground">
+                {t("sections.portfolioCountLabel", {
+                  count: allPortfolioItems.length,
+                })}
+              </span>
             }
           />
 
-          {/* Primary Tabs: Kompetisi vs Pengembangan Kompetensi */}
-          <div className="mb-6 flex flex-wrap items-center gap-2 border-b border-border pb-4">
-            <button
-              type="button"
-              onClick={() => handleTabChange("competition")}
-              className={cn(
-                "border px-5 py-2 text-xs sm:text-sm font-semibold transition-colors",
-                activePortfolioTab === "competition"
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "border-border bg-card/60 text-foreground hover:bg-secondary"
-              )}
-            >
-              {t("sections.competitionsTab")} ({data.competitions.items.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => handleTabChange("training")}
-              className={cn(
-                "border px-5 py-2 text-xs sm:text-sm font-semibold transition-colors",
-                activePortfolioTab === "training"
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "border-border bg-card/60 text-foreground hover:bg-secondary"
-              )}
-            >
-              {t("sections.trainingsTab")} (
-              {data.trainingPrograms.items.length})
-            </button>
-          </div>
-
-          {/* Secondary Sub-category Filter Pills */}
-          <div className="mb-8 flex flex-wrap items-center gap-2">
-            {activeGroup.categories.map((cat) => {
-              const isSelected = selectedSubCategory === cat.id;
+          <EditorialStaggerGroup className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
+            {allPortfolioItems.map((item) => {
+              const thumbSrc = safeMediaUrl(item.thumbPath);
+              const titleText = pickLocalized(item.title, locale);
               return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => setSelectedSubCategory(cat.id)}
-                  className={cn(
-                    "border px-3.5 py-1.5 text-xs font-medium transition-colors",
-                    isSelected
-                      ? "border-primary bg-primary text-primary-foreground"
-                      : "border-border bg-card/50 text-muted-foreground hover:bg-secondary hover:text-foreground"
-                  )}
-                >
-                  {cat.id === "all"
-                    ? t("sections.allCategories")
-                    : pickLocalized(cat.label, locale)}
-                </button>
+                <EditorialStaggerItem key={item.id}>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedCertificate(item)}
+                    aria-label={titleText}
+                    className="group relative block w-full overflow-hidden border border-border bg-card text-left aspect-[4/3] focus:outline-none focus:ring-2 focus:ring-ring"
+                  >
+                    {thumbSrc ? (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img
+                        src={thumbSrc}
+                        alt={titleText}
+                        loading="lazy"
+                        className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.04]"
+                      />
+                    ) : null}
+
+                    {/* Restrained scrim with obscured-by-default title */}
+                    <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black/85 via-black/40 to-black/10 p-3.5 sm:p-4 transition-colors duration-300 group-hover:from-black/90 group-hover:via-black/55">
+                      <span className="font-mono text-[10px] uppercase tracking-wider text-white/70 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
+                        {item.portfolioGroup === "competition"
+                          ? t("sections.categoryCompetition")
+                          : t("sections.categoryTraining")}
+                      </span>
+                      <h3 className="mt-1 font-display text-xs sm:text-sm font-semibold leading-snug text-white blur-[3px] opacity-45 transition-all duration-300 group-hover:blur-0 group-hover:opacity-100 group-focus-visible:blur-0 group-focus-visible:opacity-100 line-clamp-2">
+                        {titleText}
+                      </h3>
+                    </div>
+                  </button>
+                </EditorialStaggerItem>
               );
             })}
-          </div>
-
-          {filteredPortfolioItems.length === 0 ? (
-            <div className="border border-dashed border-border bg-card/30 p-10 text-center text-sm italic text-muted-foreground">
-              {t("sections.competitionsEmpty")}
-            </div>
-          ) : (
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {filteredPortfolioItems.map((item) => {
-                const thumbSrc = safeMediaUrl(item.thumbPath);
-                const achievementText = pickLocalized(
-                  item.achievement,
-                  locale
-                ).trim();
-                const dateText = pickLocalized(item.date, locale);
-                return (
-                  <article
-                    key={item.id}
-                    className="group flex flex-col border border-border bg-card/50 transition-colors hover:bg-card"
-                  >
-                    <div className="aspect-[4/3] w-full overflow-hidden border-b border-border bg-secondary/40">
-                      {thumbSrc ? (
-                        /* eslint-disable-next-line @next/next/no-img-element */
-                        <img
-                          src={thumbSrc}
-                          alt={pickLocalized(item.title, locale)}
-                          loading="lazy"
-                          className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
-                        />
-                      ) : null}
-                    </div>
-
-                    <div className="flex flex-1 flex-col justify-between p-5 space-y-4">
-                      <div className="space-y-2.5">
-                        <div className="flex items-center justify-between gap-2 font-mono text-[11px] text-muted-foreground">
-                          <span className="truncate">
-                            {pickLocalized(item.organizer, locale)}
-                          </span>
-                          <span className="shrink-0">{dateText}</span>
-                        </div>
-
-                        <h3 className="font-display text-base font-semibold leading-snug text-foreground">
-                          {pickLocalized(item.title, locale)}
-                        </h3>
-
-                        {achievementText ? (
-                          <div className="inline-flex items-center gap-1.5 border border-border bg-secondary/60 px-2.5 py-1 text-xs font-medium text-foreground">
-                            <Award className="h-3.5 w-3.5 shrink-0" />
-                            <span>{achievementText}</span>
-                          </div>
-                        ) : null}
-
-                        <p className="text-xs sm:text-sm leading-relaxed text-muted-foreground line-clamp-3">
-                          {pickLocalized(item.description, locale)}
-                        </p>
-                      </div>
-
-                      <div className="border-t border-border pt-3">
-                        <button
-                          type="button"
-                          onClick={() => setSelectedCertificate(item)}
-                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-foreground hover:underline"
-                        >
-                          <FileText className="h-3.5 w-3.5" />
-                          <span>{t("sections.viewCertificate")}</span>
-                        </button>
-                      </div>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          )}
+          </EditorialStaggerGroup>
         </EditorialSectionReveal>
 
-        {/* 06. DOKUMENTASI VISUAL (7 Viewport-Aware Videos) */}
-        <EditorialSectionReveal id="dokumentasi">
-          <EditorialSectionHeader
-            number={t("sections.dokumentasiNumber")}
-            title={t("sections.dokumentasiTitle")}
-            subtitle={t("sections.dokumentasiSubtitle")}
-          />
-
-          <div className="grid gap-8 lg:grid-cols-12 items-start">
-            {featuredVideo ? (
-              <div className="lg:col-span-5">
-                <ViewportVideoCard
-                  video={featuredVideo}
-                  label={pickLocalized(featuredVideo.label, locale)}
-                  reducedMotion={reducedMotion}
-                  onOpen={() => {
-                    const idx = videos.findIndex(
-                      (v) => v.id === featuredVideo.id
-                    );
-                    if (idx !== -1) setLightboxIndex(idx);
-                  }}
-                />
-              </div>
-            ) : null}
-
-            <div className="lg:col-span-7 grid gap-4 sm:grid-cols-2">
-              {secondaryVideos.map((video) => {
-                const idx = videos.findIndex((v) => v.id === video.id);
-                return (
-                  <div
-                    key={video.id}
-                    className={cn(
-                      video.aspectRatio === "16/9" ? "sm:col-span-2" : ""
-                    )}
-                  >
-                    <ViewportVideoCard
-                      video={video}
-                      label={pickLocalized(video.label, locale)}
-                      reducedMotion={reducedMotion}
-                      onOpen={() => {
-                        if (idx !== -1) setLightboxIndex(idx);
-                      }}
-                    />
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </EditorialSectionReveal>
-
-        {/* 07. KESAN & PESAN */}
+        {/* 06. KESAN & PESAN */}
         <EditorialSectionReveal id="pesan">
           <EditorialSectionHeader
             number={t("sections.pesanNumber")}
@@ -950,9 +638,9 @@ export function XiiSemester1View({
                   key={entry.number}
                   className="border border-border bg-card/50 p-6 sm:p-8 space-y-3"
                 >
-                  <div className="flex items-center justify-between font-mono text-xs text-muted-foreground">
-                    <span>{entry.number}</span>
-                  </div>
+                  <span className="font-mono text-xs text-muted-foreground">
+                    {entry.number}
+                  </span>
                   <h3 className="font-display text-base sm:text-lg font-semibold text-foreground">
                     {entry.label}
                   </h3>
@@ -973,7 +661,7 @@ export function XiiSemester1View({
         </EditorialSectionReveal>
       </main>
 
-      {/* Lazy-Loaded Certificate Preview Dialog */}
+      {/* 7-Item Certificate Detail Dialog */}
       <Dialog
         open={selectedCertificate !== null}
         onOpenChange={(open) => {
@@ -1001,46 +689,63 @@ export function XiiSemester1View({
                       src={safeMediaUrl(selectedCertificate.previewPath)}
                       alt={pickLocalized(selectedCertificate.title, locale)}
                       loading="lazy"
-                      className="w-full h-auto max-h-[60vh] object-contain mx-auto"
+                      className="w-full h-auto max-h-[58vh] object-contain mx-auto"
                     />
                   </div>
                 ) : null}
 
-                <div className="grid gap-3 border-t border-border pt-4 text-sm sm:grid-cols-2">
+                <dl className="grid gap-3 border-t border-border pt-4 text-sm sm:grid-cols-2">
                   <div>
-                    <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                    <dt className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
                       {t("sections.organizerLabel")}
-                    </span>
-                    <p className="mt-0.5 font-medium text-foreground">
+                    </dt>
+                    <dd className="mt-0.5 font-medium text-foreground">
                       {pickLocalized(selectedCertificate.organizer, locale)}
-                    </p>
+                    </dd>
                   </div>
                   <div>
-                    <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                    <dt className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
                       {t("sections.dateLabel")}
-                    </span>
-                    <p className="mt-0.5 font-medium text-foreground">
+                    </dt>
+                    <dd className="mt-0.5 font-medium text-foreground">
                       {pickLocalized(selectedCertificate.date, locale)}
-                    </p>
+                    </dd>
                   </div>
-                  {pickLocalized(selectedCertificate.achievement, locale) ? (
-                    <div className="sm:col-span-2">
-                      <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-                        {t("sections.achievementLabel")}
-                      </span>
-                      <p className="mt-0.5 font-medium text-foreground">
-                        {pickLocalized(selectedCertificate.achievement, locale)}
-                      </p>
-                    </div>
-                  ) : null}
-                </div>
+                  <div>
+                    <dt className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                      {t("sections.categoryLabel")}
+                    </dt>
+                    <dd className="mt-0.5 font-medium text-foreground">
+                      {selectedCertificate.portfolioGroup === "competition"
+                        ? t("sections.categoryCompetition")
+                        : t("sections.categoryTraining")}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                      {t("sections.achievementLabel")}
+                    </dt>
+                    <dd className="mt-0.5 font-medium text-foreground">
+                      {pickLocalized(selectedCertificate.achievement, locale)}
+                    </dd>
+                  </div>
+                </dl>
 
                 <p className="text-sm leading-relaxed text-muted-foreground">
                   {pickLocalized(selectedCertificate.description, locale)}
                 </p>
 
-                {safeHref(selectedCertificate.originalPath) !== "#" ? (
-                  <div className="flex justify-end border-t border-border pt-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+                  <DialogClose asChild>
+                    <button
+                      type="button"
+                      className="border border-border bg-card px-4 py-2 text-xs font-medium text-foreground transition-colors hover:bg-secondary"
+                    >
+                      {t("sections.closeLightbox")}
+                    </button>
+                  </DialogClose>
+
+                  {safeHref(selectedCertificate.originalPath) !== "#" ? (
                     <a
                       href={safeHref(selectedCertificate.originalPath)}
                       target="_blank"
@@ -1050,81 +755,13 @@ export function XiiSemester1View({
                       <span>{t("sections.openOriginalDocument")}</span>
                       <ArrowUpRight className="h-3.5 w-3.5" />
                     </a>
-                  </div>
-                ) : null}
+                  ) : null}
+                </div>
               </div>
             </>
           ) : null}
         </DialogContent>
       </Dialog>
-
-      {/* Editorial Video Lightbox Viewer */}
-      {activeLightboxVideo && lightboxIndex !== null ? (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={pickLocalized(activeLightboxVideo.label, locale)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-background/90 p-4 backdrop-blur-lg"
-          onClick={closeLightbox}
-        >
-          <div
-            className="relative flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden border border-border bg-card shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between border-b border-border px-4 py-3">
-              <div className="flex items-center gap-3">
-                <span className="font-display text-sm font-semibold text-foreground">
-                  {pickLocalized(activeLightboxVideo.label, locale)}
-                </span>
-                <span className="bg-secondary px-2 py-0.5 font-mono text-xs text-muted-foreground">
-                  {lightboxIndex + 1} / {videos.length}
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={closeLightbox}
-                aria-label={t("sections.closeLightbox")}
-                className="p-1.5 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            <div className="relative flex flex-1 items-center justify-center bg-black/90 p-3 sm:p-5">
-              <video
-                key={activeLightboxVideo.src}
-                src={safeMediaUrl(activeLightboxVideo.src)}
-                poster={safeMediaUrl(activeLightboxVideo.poster)}
-                controls
-                autoPlay
-                playsInline
-                className="max-h-[72vh] w-auto max-w-full"
-              />
-
-              {videos.length > 1 ? (
-                <>
-                  <button
-                    type="button"
-                    onClick={showPrev}
-                    aria-label="Previous"
-                    className="absolute left-3 top-1/2 -translate-y-1/2 border border-white/25 bg-black/65 p-2 text-white transition-colors hover:bg-black/85"
-                  >
-                    <ChevronLeft className="h-5 w-5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={showNext}
-                    aria-label="Next"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 border border-white/25 bg-black/65 p-2 text-white transition-colors hover:bg-black/85"
-                  >
-                    <ChevronRight className="h-5 w-5" />
-                  </button>
-                </>
-              ) : null}
-            </div>
-          </div>
-        </div>
-      ) : null}
     </div>
   );
 }

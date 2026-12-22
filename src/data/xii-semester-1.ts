@@ -242,8 +242,8 @@ export const XII_SEMESTER_1_DATA: XiiSemester1Data = {
           en: "Cross-role coordination: PM, Developer, UI/UX Designer",
         },
         description: {
-          id: "Proyek Kelompok & OSIS — Memimpin penyelarasan peran dan komunikasi di proyek tim serta kepengurusan OSIS.",
-          en: "Group Projects & Student Council (OSIS) — Led role alignment and communication across team projects and student council leadership.",
+          id: "Proyek Kelompok & Kompetisi Tim — Memimpin penyelarasan peran dan komunikasi di proyek pengembangan produk serta kompetisi tim lintas peran.",
+          en: "Group & Competition Team Projects — Led role alignment and communication across product development and cross-functional competition teams.",
         },
         percentage: 85,
         levelTag: "APPLIED",
@@ -267,12 +267,13 @@ export const XII_SEMESTER_1_DATA: XiiSemester1Data = {
             href: "/#projects",
           },
           {
-            id: "proof-osis",
-            label: "OSIS",
+            id: "proof-sft-team",
+            label: "Samsung SFT 2026",
             note: {
-              id: "Kepengurusan organisasi siswa dengan koordinasi program kerja dan komunikasi lintas divisi.",
-              en: "Student council leadership coordinating work programs and cross-division communication.",
+              id: "Kolaborasi tim Realita Kehidupan pada Design Thinking Workshop Samsung Solve for Tomorrow.",
+              en: "Team Realita Kehidupan collaboration in the Samsung Solve for Tomorrow Design Thinking Workshop.",
             },
+            href: "#lomba",
           },
         ],
       },

@@ -8,7 +8,6 @@ import { safeHref } from "@/lib/sanitize";
 import { cn } from "@/lib/utils";
 import { height } from "../anim";
 import Body, { type NavLinkItem, type SelectedLinkState } from "./body/body";
-import NavFooter from "./footer/footer";
 import styles from "./style.module.scss";
 
 interface NavProps {
@@ -88,7 +87,6 @@ const Nav: React.FC<NavProps> = ({ setIsActive }) => {
             setSelectedLink={setSelectedLink}
             setIsActive={setIsActive}
           />
-          <NavFooter />
         </div>
       </div>
     </motion.div>

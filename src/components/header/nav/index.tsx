@@ -9,7 +9,6 @@ import { cn } from "@/lib/utils";
 import { height } from "../anim";
 import Body, { type NavLinkItem, type SelectedLinkState } from "./body/body";
 import NavFooter from "./footer/footer";
-import NavImage from "./image/image";
 import styles from "./style.module.scss";
 
 interface NavProps {
@@ -72,11 +71,6 @@ const Nav: React.FC<NavProps> = ({ setIsActive }) => {
     [t, config.semester1Url]
   );
 
-  const previewSrc =
-    selectedLink.thumbnail ??
-    links[selectedLink.index]?.thumbnail ??
-    "/assets/profile.png";
-
   return (
     <motion.div
       variants={height}
@@ -96,7 +90,6 @@ const Nav: React.FC<NavProps> = ({ setIsActive }) => {
           />
           <NavFooter />
         </div>
-        <NavImage src={previewSrc} isActive={selectedLink.isActive} />
       </div>
     </motion.div>
   );

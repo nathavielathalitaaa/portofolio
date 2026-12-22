@@ -170,8 +170,8 @@ function EditorialVideoCard({
       onClick={onOpen}
       aria-label={label}
       className={cn(
-        "group relative w-full overflow-hidden border border-border bg-card text-left transition-colors hover:border-blue-600/50 dark:hover:border-blue-400/50 focus:outline-none focus:ring-2 focus:ring-ring",
-        video.aspectRatio === "9/16" ? "aspect-[9/16]" : "aspect-video",
+        "group relative w-full overflow-hidden border border-border bg-card text-left transition-colors hover:border-foreground/50 focus:outline-none focus:ring-2 focus:ring-ring",
+        "aspect-[4/3]",
         className
       )}
     >
@@ -181,14 +181,14 @@ function EditorialVideoCard({
         alt={label}
         loading="lazy"
         decoding="async"
-        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
       />
-      <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between bg-gradient-to-b from-black/60 to-transparent px-3 py-2.5 text-white">
-        <span className="font-mono text-[10px] uppercase tracking-wider">
-          {Math.round(video.durationSeconds)}s
+      <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between bg-gradient-to-b from-black/65 to-transparent px-3 py-2 text-white">
+        <span className="font-mono text-[10px] tracking-widest">
+          00:{String(Math.round(video.durationSeconds)).padStart(2, "0")}
         </span>
-        <span className="flex h-7 w-7 items-center justify-center border border-white/30 bg-black/50">
-          <Play className="h-3.5 w-3.5 fill-current pl-0.5" />
+        <span className="flex h-6 w-6 items-center justify-center border border-white/30 bg-black/55">
+          <Play className="h-3 w-3 fill-current pl-0.5" />
         </span>
       </div>
       <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 bg-gradient-to-t from-black/80 via-black/35 to-transparent px-3.5 py-3 text-white">
@@ -216,8 +216,6 @@ export function XiiSemester1View({
   );
 
   const videos = data.visualDocumentation.videos;
-  const featuredVideo = videos.find((v) => v.featured) ?? videos[0] ?? null;
-  const secondaryVideos = videos.filter((v) => v.id !== featuredVideo?.id);
   const activeVideo =
     selectedVideoIndex !== null && videos[selectedVideoIndex]
       ? videos[selectedVideoIndex]
@@ -522,81 +520,51 @@ export function XiiSemester1View({
             subtitle={t("sections.karakterSubtitle")}
           />
 
-          <div className="space-y-12">
-            <EditorialStaggerGroup className="space-y-8">
-              <EditorialStaggerItem className="space-y-2">
-                <h3 className="font-display text-2xl sm:text-3xl font-bold leading-snug tracking-tight text-foreground">
+          <div className="space-y-6">
+            <EditorialStaggerGroup className="space-y-4">
+              <EditorialStaggerItem>
+                <h3 className="font-display text-xl sm:text-2xl font-bold leading-snug tracking-tight text-foreground">
                   {pickLocalized(data.characterAchievement.title, locale)}
                 </h3>
               </EditorialStaggerItem>
 
               <EditorialStaggerItem>
-                <dl className="grid grid-cols-1 sm:grid-cols-3 border-t border-l border-border">
-                  <div className="border-r border-b border-border p-4 sm:p-5">
-                    <dt className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-                      {t("sections.plantsLabel")}
-                    </dt>
-                    <dd className="mt-1.5 font-display text-sm font-semibold text-foreground">
-                      {plantsText}
-                    </dd>
-                  </div>
-                  <div className="border-r border-b border-border p-4 sm:p-5">
-                    <dt className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-                      {t("sections.karakterMediumLabel")}
-                    </dt>
-                    <dd className="mt-1.5 font-display text-sm font-semibold text-foreground">
-                      {t("sections.karakterMediumValue")}
-                    </dd>
-                  </div>
-                  <div className="border-r border-b border-border p-4 sm:p-5">
-                    <dt className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-                      {t("sections.karakterScopeLabel")}
-                    </dt>
-                    <dd className="mt-1.5 font-display text-sm font-semibold text-foreground">
-                      {t("sections.karakterStatusValue")}
-                    </dd>
-                  </div>
-                </dl>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-y border-border py-2.5 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                  <span className="text-foreground font-semibold">
+                    {plantsText}
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span>{t("sections.karakterMediumValue")}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{t("sections.karakterStatusValue")}</span>
+                </div>
               </EditorialStaggerItem>
             </EditorialStaggerGroup>
 
-            {/* 7-Video Viewport-Aware Editorial Gallery */}
-            <div className="grid gap-6 lg:grid-cols-12 items-start border-t border-border pt-10 print:hidden">
-              {featuredVideo ? (
-                <div className="lg:col-span-5">
-                  <EditorialVideoCard
-                    video={featuredVideo}
-                    label={pickLocalized(featuredVideo.label, locale)}
-                    onOpen={() => {
-                      const idx = videos.findIndex(
-                        (v) => v.id === featuredVideo.id
-                      );
-                      if (idx !== -1) setSelectedVideoIndex(idx);
-                    }}
-                  />
-                </div>
-              ) : null}
+            {/* 1-Row Horizontal Editorial Filmstrip (7 clips, lightbox on click) */}
+            <div className="space-y-2.5 pt-1 print:hidden">
+              <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                <span>
+                  01 — {String(videos.length).padStart(2, "0")} ·{" "}
+                  {locale === "id"
+                    ? "CONTACT SHEET DOKUMENTASI"
+                    : "DOCUMENTATION CONTACT SHEET"}
+                </span>
+                <span>
+                  {locale === "id" ? "GESER / KLIK →" : "SCROLL / CLICK →"}
+                </span>
+              </div>
 
-              <div className="lg:col-span-7 grid gap-4 sm:grid-cols-2">
-                {secondaryVideos.map((video) => {
-                  const idx = videos.findIndex((v) => v.id === video.id);
-                  return (
-                    <div
-                      key={video.id}
-                      className={cn(
-                        video.aspectRatio === "16/9" ? "sm:col-span-2" : ""
-                      )}
-                    >
-                      <EditorialVideoCard
-                        video={video}
-                        label={pickLocalized(video.label, locale)}
-                        onOpen={() => {
-                          if (idx !== -1) setSelectedVideoIndex(idx);
-                        }}
-                      />
-                    </div>
-                  );
-                })}
+              <div className="grid grid-flow-col auto-cols-[75%] sm:auto-cols-[44%] lg:auto-cols-[31.5%] gap-3 overflow-x-auto pb-2 snap-x snap-mandatory">
+                {videos.map((video, idx) => (
+                  <div key={video.id} className="snap-start">
+                    <EditorialVideoCard
+                      video={video}
+                      label={pickLocalized(video.label, locale)}
+                      onOpen={() => setSelectedVideoIndex(idx)}
+                    />
+                  </div>
+                ))}
               </div>
             </div>
           </div>

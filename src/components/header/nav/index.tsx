@@ -42,11 +42,11 @@ const Nav: React.FC<NavProps> = ({ setIsActive }) => {
       {
         title: t("projects"),
         href: "/#projects",
-        thumbnail: "/assets/HRIS_SINERGI.png",
+        thumbnail: "/assets/HRIS_SINERGI.webp",
       },
       {
         title: t("semesterReports"),
-        thumbnail: "/assets/IDENTITAS_SEMESTER2.png",
+        thumbnail: "/assets/IDENTITAS_SEMESTER2.webp",
         children: [
           {
             title: `${t("xiSemester1")} ↗`,
@@ -57,12 +57,12 @@ const Nav: React.FC<NavProps> = ({ setIsActive }) => {
           {
             title: t("xiSemester2"),
             href: "/xi-semester-2",
-            thumbnail: "/assets/IDENTITAS_SEMESTER2.png",
+            thumbnail: "/assets/IDENTITAS_SEMESTER2.webp",
           },
           {
             title: t("xiiSemester1"),
             href: "/xii-semester-1",
-            thumbnail: "/assets/IDENTITAS_SEMESTER2.png",
+            thumbnail: "/assets/IDENTITAS_SEMESTER2.webp",
           },
         ],
       },

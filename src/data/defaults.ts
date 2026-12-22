@@ -623,8 +623,8 @@ export const DEFAULT_PORTFOLIO_DATA: RawPortfolioData = {
           "Built on Laravel, PHP, MySQL, Tailwind CSS, and Vite.",
         ],
       },
-      coverImage: "/assets/HRIS_SINERGI.png",
-      galleryImages: ["/assets/HRIS_SINERGI.png"],
+      coverImage: "/assets/HRIS_SINERGI.webp",
+      galleryImages: ["/assets/HRIS_SINERGI.webp"],
       liveUrl: "https://hrissinergi.remahbiskuit.my.id/login",
       githubUrl: "https://github.com/nathavielathalitaaa/HR-DTP-Project-Final",
       frontendSkills: ["tailwind", "vite", "js"],
@@ -815,7 +815,7 @@ export const DEFAULT_PORTFOLIO_DATA: RawPortfolioData = {
       namaSiswa: "NATHAVIELA THALITA KIRANA",
       nis: "1164/0182.065",
       kelas: "XI SIJA 1",
-      fotoDiriPath: "/assets/IDENTITAS_SEMESTER2.png",
+      fotoDiriPath: "/assets/IDENTITAS_SEMESTER2.webp",
     },
     refleksiUmum: {
       pemahamanDiriSebelumSMK: {
@@ -1111,7 +1111,7 @@ export const DEFAULT_PORTFOLIO_DATA: RawPortfolioData = {
         type: "image",
       },
       {
-        src: "/assets/DTP11.jpeg",
+        src: "/assets/DTP11.webp",
         label: "DTP 11",
         ratio: 3 / 4,
         type: "image",

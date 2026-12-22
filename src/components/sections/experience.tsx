@@ -47,7 +47,7 @@ function getCertificatePreviewUrl(url: string): string | null {
     const filenameWithoutExt = cleanUrl
       .slice("/assets/certificates/".length)
       .slice(0, -4);
-    return `/assets/certificates/previews/${filenameWithoutExt}.png`;
+    return `/assets/certificates/previews/${filenameWithoutExt}.webp`;
   }
 
   return null;

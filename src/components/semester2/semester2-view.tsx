@@ -26,9 +26,22 @@ import {
 import Particles from "@/components/particles";
 import { usePortfolio } from "@/contexts/portfolio-context";
 import { safeHexColor, safeHref, safeMediaUrl } from "@/lib/sanitize";
-import { CharacterChart } from "@/components/semester2/character-chart";
+import dynamic from "next/dynamic";
 import { DtpGallery } from "@/components/semester2/dtp-gallery";
 import { InteractiveLetter } from "@/components/semester2/interactive-letter";
+
+const CharacterChart = dynamic(
+  () =>
+    import("@/components/semester2/character-chart").then(
+      (mod) => mod.CharacterChart
+    ),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="h-[340px] w-full rounded-2xl border border-border bg-card/40 animate-pulse" />
+    ),
+  }
+);
 
 function SectionHeader({
   title,

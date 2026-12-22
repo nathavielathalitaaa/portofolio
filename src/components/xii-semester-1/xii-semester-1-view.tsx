@@ -19,7 +19,6 @@ import {
   type VisualDocumentationVideo,
   type XiiSemester1Data,
 } from "@/data/xii-semester-1";
-import { usePerfProfile } from "@/hooks/use-perf-profile";
 import { normalizeLocale, pickLocalized } from "@/lib/i18n-utils";
 import { safeHref, safeMediaUrl } from "@/lib/sanitize";
 import { cn } from "@/lib/utils";
@@ -155,60 +154,18 @@ function EditorialSectionHeader({
 function EditorialVideoCard({
   video,
   label,
-  reducedMotion,
   onOpen,
   className,
 }: {
   video: VisualDocumentationVideo;
   label: string;
-  reducedMotion: boolean;
   onOpen: () => void;
   className?: string;
 }) {
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const containerRef = useRef<HTMLButtonElement>(null);
-  const [isVisible, setIsVisible] = useState(false);
-
-  const videoSrc = safeMediaUrl(video.src);
   const posterSrc = safeMediaUrl(video.poster);
-
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el || typeof IntersectionObserver === "undefined") return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[0];
-        if (entry) {
-          setIsVisible(entry.isIntersecting);
-        }
-      },
-      { rootMargin: "120px", threshold: 0.35 }
-    );
-
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    const vid = videoRef.current;
-    if (!vid) return;
-
-    if (isVisible && !reducedMotion) {
-      const playPromise = vid.play();
-      if (playPromise && typeof playPromise.catch === "function") {
-        playPromise.catch(() => {
-          // Autoplay may be blocked; poster remains visible.
-        });
-      }
-    } else {
-      vid.pause();
-    }
-  }, [isVisible, reducedMotion]);
 
   return (
     <button
-      ref={containerRef}
       type="button"
       onClick={onOpen}
       aria-label={label}
@@ -218,14 +175,12 @@ function EditorialVideoCard({
         className
       )}
     >
-      <video
-        ref={videoRef}
-        src={videoSrc}
-        poster={posterSrc}
-        preload="none"
-        muted
-        loop
-        playsInline
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={posterSrc}
+        alt={label}
+        loading="lazy"
+        decoding="async"
         className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
       />
       <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between bg-gradient-to-b from-black/60 to-transparent px-3 py-2.5 text-white">
@@ -252,7 +207,6 @@ export function XiiSemester1View({
   const rawLocale = useLocale();
   const locale = normalizeLocale(rawLocale);
   const t = useTranslations("XiiSemester1");
-  const { reducedMotion } = usePerfProfile();
 
   const activeSection = useActiveSection(SECTION_IDS);
   const [selectedCertificate, setSelectedCertificate] =
@@ -662,7 +616,6 @@ export function XiiSemester1View({
                   <EditorialVideoCard
                     video={featuredVideo}
                     label={pickLocalized(featuredVideo.label, locale)}
-                    reducedMotion={reducedMotion}
                     onOpen={() => {
                       const idx = videos.findIndex(
                         (v) => v.id === featuredVideo.id
@@ -686,7 +639,6 @@ export function XiiSemester1View({
                       <EditorialVideoCard
                         video={video}
                         label={pickLocalized(video.label, locale)}
-                        reducedMotion={reducedMotion}
                         onOpen={() => {
                           if (idx !== -1) setSelectedVideoIndex(idx);
                         }}

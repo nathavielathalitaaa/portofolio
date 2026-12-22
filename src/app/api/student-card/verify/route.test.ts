@@ -100,7 +100,7 @@ describe("POST /api/student-card/verify", () => {
       kelas: "XI SIJA 1",
       sekolah: "SMK Telkom Sidoarjo",
       email: "heythismyword@gmail.com",
-      fotoPath: "/assets/IDENTITAS_SEMESTER2.png",
+      fotoPath: "/assets/IDENTITAS_SEMESTER2.webp",
     });
     expect(data.card.whatsapp).toContain("6289530025707");
     expect(data.card.github).toContain("github.com");

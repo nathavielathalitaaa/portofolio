@@ -48,7 +48,8 @@ function Preloader({ children, disabled = false }: PreloaderProps) {
     pathname?.startsWith("/resume") ||
     pathname?.startsWith("/admin") ||
     pathname?.startsWith("/xi-semester-2") ||
-    pathname?.startsWith("/semester-2");
+    pathname?.startsWith("/semester-2") ||
+    pathname?.startsWith("/xii-semester-1");
 
   const [isLoading, setIsLoading] = useState(!skip);
   const [loadingPercent, setLoadingPercent] = useState(skip ? 100 : 0);

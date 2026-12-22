@@ -59,6 +59,11 @@ const Nav: React.FC<NavProps> = ({ setIsActive }) => {
             href: "/xi-semester-2",
             thumbnail: "/assets/IDENTITAS_SEMESTER2.png",
           },
+          {
+            title: t("xiiSemester1"),
+            href: "/xii-semester-1",
+            thumbnail: "/assets/IDENTITAS_SEMESTER2.png",
+          },
         ],
       },
       {

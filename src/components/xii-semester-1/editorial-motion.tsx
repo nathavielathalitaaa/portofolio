@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { motion } from "motion/react";
+import { motion, useScroll } from "motion/react";
 import { usePerfProfile } from "@/hooks/use-perf-profile";
 import { cn } from "@/lib/utils";
 
@@ -12,6 +12,29 @@ if (typeof window !== "undefined") {
 }
 
 const EDITORIAL_EASE = [0.22, 1, 0.36, 1] as const;
+
+/**
+ * Thin scroll-linked Cobalt progress ruler at the bottom edge of the sticky sub-navbar.
+ */
+export function EditorialScrollRuler({ className }: { className?: string }) {
+  const { reducedMotion } = usePerfProfile();
+  const { scrollYProgress } = useScroll();
+
+  if (reducedMotion) {
+    return null;
+  }
+
+  return (
+    <motion.div
+      aria-hidden="true"
+      style={{ scaleX: scrollYProgress }}
+      className={cn(
+        "h-[2px] w-full origin-left bg-blue-600 dark:bg-blue-500 print:hidden",
+        className
+      )}
+    />
+  );
+}
 
 /**
  * Tracks the currently visible editorial section using IntersectionObserver.

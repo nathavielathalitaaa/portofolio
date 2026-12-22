@@ -37,7 +37,7 @@ export function EditorialScrollRuler({ className }: { className?: string }) {
 }
 
 /**
- * Tracks the currently visible editorial section using IntersectionObserver.
+ * Tracks the currently active editorial section reliably across any section height.
  */
 export function useActiveSection(sectionIds: string[]): string {
   const [activeId, setActiveId] = useState<string>(sectionIds[0] ?? "");
@@ -45,34 +45,56 @@ export function useActiveSection(sectionIds: string[]): string {
   useEffect(() => {
     if (typeof window === "undefined" || sectionIds.length === 0) return;
 
-    const elements = sectionIds
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => el !== null);
+    let rafId = 0;
 
-    if (elements.length === 0) return;
+    const updateActive = () => {
+      rafId = 0;
+      const elements = sectionIds
+        .map((id) => document.getElementById(id))
+        .filter((el): el is HTMLElement => el !== null);
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort(
-            (a, b) => a.boundingClientRect.top - b.boundingClientRect.top
-          );
-        if (visible[0]?.target.id) {
-          setActiveId(visible[0].target.id);
-        }
-      },
-      {
-        rootMargin: "-25% 0px -55% 0px",
-        threshold: [0.05, 0.25],
+      if (elements.length === 0) return;
+
+      const scrollY = window.scrollY;
+      const viewportHeight = window.innerHeight;
+      const docHeight = document.documentElement.scrollHeight;
+
+      // At very top -> first section; at very bottom -> last section
+      if (scrollY <= 16) {
+        setActiveId(elements[0].id);
+        return;
       }
-    );
+      if (scrollY + viewportHeight >= docHeight - 24) {
+        setActiveId(elements[elements.length - 1].id);
+        return;
+      }
 
-    for (const el of elements) {
-      observer.observe(el);
-    }
+      const readingLine = viewportHeight * 0.35;
+      let current = elements[0].id;
+      for (const el of elements) {
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= readingLine) {
+          current = el.id;
+        }
+      }
+      setActiveId(current);
+    };
 
-    return () => observer.disconnect();
+    const onScroll = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(updateActive);
+      }
+    };
+
+    updateActive();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, [sectionIds]);
 
   return activeId;

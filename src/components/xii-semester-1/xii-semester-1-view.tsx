@@ -457,7 +457,7 @@ export function XiiSemester1View({
             <div className="min-w-0 lg:col-span-5">
               <EditorialMediaFrame
                 enableParallax={Boolean(coverPhotoSrc)}
-                className="aspect-[3/4] w-full max-w-[250px] sm:max-w-[280px] xl:max-w-[300px] mx-auto lg:ml-auto lg:mr-0 border border-border bg-card"
+                className="aspect-[3/4] w-full max-w-[320px] sm:max-w-[360px] xl:max-w-[400px] mx-auto lg:ml-auto lg:mr-0 border border-border bg-card"
               >
                 {coverPhotoSrc ? (
                   /* eslint-disable-next-line @next/next/no-img-element */

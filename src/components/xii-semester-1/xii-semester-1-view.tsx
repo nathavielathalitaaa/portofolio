@@ -1,15 +1,16 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import {
   ArrowLeft,
   ArrowUpRight,
+  Award,
   ChevronLeft,
   ChevronRight,
   Expand,
-  Film,
+  FileText,
   Image as ImageIcon,
   Play,
   Sprout,
@@ -17,12 +18,21 @@ import {
 } from "lucide-react";
 import {
   XII_SEMESTER_1_DATA,
-  type GalleryMediaSlot,
+  type VerifiedCertificateItem,
+  type VisualDocumentationVideo,
   type XiiSemester1Data,
 } from "@/data/xii-semester-1";
+import { usePerfProfile } from "@/hooks/use-perf-profile";
 import { normalizeLocale, pickLocalized } from "@/lib/i18n-utils";
 import { safeHref, safeMediaUrl } from "@/lib/sanitize";
 import { cn } from "@/lib/utils";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import {
   EditorialMediaFrame,
   EditorialSectionReveal,
@@ -38,7 +48,7 @@ const SECTION_IDS = [
   "karakter",
   "tantangan",
   "lomba",
-  "partisipasi",
+  "dokumentasi",
   "pesan",
 ];
 
@@ -73,6 +83,98 @@ function EditorialSectionHeader({
   );
 }
 
+function ViewportVideoCard({
+  video,
+  label,
+  reducedMotion,
+  onOpen,
+  className,
+}: {
+  video: VisualDocumentationVideo;
+  label: string;
+  reducedMotion: boolean;
+  onOpen: () => void;
+  className?: string;
+}) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const containerRef = useRef<HTMLButtonElement>(null);
+  const [isVisible, setIsVisible] = useState(false);
+
+  const videoSrc = safeMediaUrl(video.src);
+  const posterSrc = safeMediaUrl(video.poster);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry) {
+          setIsVisible(entry.isIntersecting);
+        }
+      },
+      { threshold: 0.35 }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const vid = videoRef.current;
+    if (!vid) return;
+
+    if (isVisible && !reducedMotion) {
+      const playPromise = vid.play();
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch(() => {
+          // Autoplay may be blocked by browser policy; poster remains visible.
+        });
+      }
+    } else {
+      vid.pause();
+    }
+  }, [isVisible, reducedMotion]);
+
+  return (
+    <button
+      ref={containerRef}
+      type="button"
+      onClick={onOpen}
+      aria-label={label}
+      className={cn(
+        "group relative w-full overflow-hidden border border-border bg-card text-left transition-colors hover:border-foreground/40 focus:outline-none focus:ring-2 focus:ring-ring",
+        video.aspectRatio === "9/16" ? "aspect-[9/16]" : "aspect-video",
+        className
+      )}
+    >
+      <video
+        ref={videoRef}
+        src={videoSrc}
+        poster={posterSrc}
+        preload="none"
+        muted
+        loop
+        playsInline
+        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+      />
+      <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between bg-gradient-to-b from-black/60 to-transparent px-3 py-2.5 text-white">
+        <span className="font-mono text-[10px] uppercase tracking-wider">
+          {Math.round(video.durationSeconds)}s
+        </span>
+        <span className="flex h-7 w-7 items-center justify-center border border-white/30 bg-black/50">
+          <Play className="h-3.5 w-3.5 fill-current pl-0.5" />
+        </span>
+      </div>
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 bg-gradient-to-t from-black/80 via-black/35 to-transparent px-3.5 py-3 text-white">
+        <span className="truncate text-xs font-medium">{label}</span>
+        <Expand className="h-3.5 w-3.5 shrink-0 opacity-80" />
+      </div>
+    </button>
+  );
+}
+
 export function XiiSemester1View({
   data = XII_SEMESTER_1_DATA,
 }: {
@@ -81,9 +183,15 @@ export function XiiSemester1View({
   const rawLocale = useLocale();
   const locale = normalizeLocale(rawLocale);
   const t = useTranslations("XiiSemester1");
+  const { reducedMotion } = usePerfProfile();
 
   const activeSection = useActiveSection(SECTION_IDS);
-  const [selectedCategory, setSelectedCategory] = useState<string>("all");
+  const [activePortfolioTab, setActivePortfolioTab] = useState<
+    "competition" | "training"
+  >("competition");
+  const [selectedSubCategory, setSelectedSubCategory] = useState<string>("all");
+  const [selectedCertificate, setSelectedCertificate] =
+    useState<VerifiedCertificateItem | null>(null);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   const navItems = useMemo(
@@ -93,28 +201,34 @@ export function XiiSemester1View({
       { id: "karakter", label: t("nav.karakter") },
       { id: "tantangan", label: t("nav.tantangan") },
       { id: "lomba", label: t("nav.lomba") },
-      { id: "partisipasi", label: t("nav.partisipasi") },
+      { id: "dokumentasi", label: t("nav.dokumentasi") },
       { id: "pesan", label: t("nav.pesan") },
     ],
     [t]
   );
 
-  const filteredCompetitions = useMemo(() => {
-    if (selectedCategory === "all") {
-      return data.competitions.items;
-    }
-    return data.competitions.items.filter(
-      (item) => item.categoryId === selectedCategory
-    );
-  }, [data.competitions.items, selectedCategory]);
+  const activeGroup =
+    activePortfolioTab === "competition"
+      ? data.competitions
+      : data.trainingPrograms;
 
-  const populatedGalleryItems = useMemo(
-    () =>
-      data.participationGallery.gallery.filter(
-        (slot) => safeMediaUrl(slot.src) !== ""
-      ),
-    [data.participationGallery.gallery]
-  );
+  const filteredPortfolioItems = useMemo(() => {
+    if (selectedSubCategory === "all") {
+      return activeGroup.items;
+    }
+    return activeGroup.items.filter(
+      (item) => item.subCategoryId === selectedSubCategory
+    );
+  }, [activeGroup.items, selectedSubCategory]);
+
+  const handleTabChange = (tab: "competition" | "training") => {
+    setActivePortfolioTab(tab);
+    setSelectedSubCategory("all");
+  };
+
+  const videos = data.visualDocumentation.videos;
+  const featuredVideo = videos.find((v) => v.featured) ?? videos[0] ?? null;
+  const secondaryVideos = videos.filter((v) => v.id !== featuredVideo?.id);
 
   const closeLightbox = useCallback(() => {
     setLightboxIndex(null);
@@ -122,20 +236,17 @@ export function XiiSemester1View({
 
   const showPrev = useCallback(() => {
     setLightboxIndex((prev) => {
-      if (prev === null || populatedGalleryItems.length === 0) return null;
-      return (
-        (prev - 1 + populatedGalleryItems.length) %
-        populatedGalleryItems.length
-      );
+      if (prev === null || videos.length === 0) return null;
+      return (prev - 1 + videos.length) % videos.length;
     });
-  }, [populatedGalleryItems.length]);
+  }, [videos.length]);
 
   const showNext = useCallback(() => {
     setLightboxIndex((prev) => {
-      if (prev === null || populatedGalleryItems.length === 0) return null;
-      return (prev + 1) % populatedGalleryItems.length;
+      if (prev === null || videos.length === 0) return null;
+      return (prev + 1) % videos.length;
     });
-  }, [populatedGalleryItems.length]);
+  }, [videos.length]);
 
   useEffect(() => {
     if (lightboxIndex === null) return;
@@ -148,9 +259,9 @@ export function XiiSemester1View({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [lightboxIndex, closeLightbox, showPrev, showNext]);
 
-  const activeLightboxSlot: GalleryMediaSlot | null =
-    lightboxIndex !== null && populatedGalleryItems[lightboxIndex]
-      ? populatedGalleryItems[lightboxIndex]
+  const activeLightboxVideo: VisualDocumentationVideo | null =
+    lightboxIndex !== null && videos[lightboxIndex]
+      ? videos[lightboxIndex]
       : null;
 
   const coverPhotoSrc = safeMediaUrl(data.cover.photoUrl);
@@ -184,6 +295,9 @@ export function XiiSemester1View({
       content: pickLocalized(data.closingMessages.closingStatement, locale),
     },
   ];
+
+  const totalPortfolioCount =
+    data.competitions.items.length + data.trainingPrograms.items.length;
 
   return (
     <div className="min-h-screen bg-background text-foreground pb-28">
@@ -292,14 +406,14 @@ export function XiiSemester1View({
             <div className="lg:col-span-5">
               <EditorialMediaFrame
                 enableParallax={Boolean(coverPhotoSrc)}
-                className="aspect-[4/5] w-full border border-border bg-card"
+                className="aspect-[3/4] w-full border border-border bg-card"
               >
                 {coverPhotoSrc ? (
                   /* eslint-disable-next-line @next/next/no-img-element */
                   <img
                     src={coverPhotoSrc}
                     alt={data.cover.name}
-                    className="h-full w-full object-cover transition-transform duration-700 hover:scale-[1.03]"
+                    className="h-full w-full object-cover object-[55%_28%] transition-transform duration-700 hover:scale-[1.02]"
                   />
                 ) : (
                   <div className="flex h-full w-full flex-col items-center justify-center gap-3 p-8 text-center">
@@ -606,7 +720,7 @@ export function XiiSemester1View({
           </div>
         </EditorialSectionReveal>
 
-        {/* 05. PORTOFOLIO LOMBA */}
+        {/* 05. PORTOFOLIO LOMBA & KOMPETENSI */}
         <EditorialSectionReveal id="lomba">
           <EditorialSectionHeader
             number={t("sections.lombaNumber")}
@@ -616,35 +730,74 @@ export function XiiSemester1View({
               <div className="flex items-center gap-6 border border-border bg-card/50 px-4 py-2.5">
                 <div>
                   <span className="block font-display text-lg font-bold text-foreground">
-                    {data.competitions.items.length}
+                    {totalPortfolioCount}
                   </span>
                   <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                    {t("sections.totalCompetitions")}
+                    {t("sections.totalLabel")}
                   </span>
                 </div>
                 <div className="h-7 w-px bg-border" />
                 <div>
                   <span className="block font-display text-lg font-bold text-foreground">
-                    {Math.max(0, data.competitions.categories.length - 1)}
+                    {data.competitions.items.length}
                   </span>
                   <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                    {t("sections.categoriesCount")}
+                    {t("sections.competitionsTab")}
+                  </span>
+                </div>
+                <div className="h-7 w-px bg-border" />
+                <div>
+                  <span className="block font-display text-lg font-bold text-foreground">
+                    {data.trainingPrograms.items.length}
+                  </span>
+                  <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                    {t("sections.trainingsTab")}
                   </span>
                 </div>
               </div>
             }
           />
 
+          {/* Primary Tabs: Kompetisi vs Pengembangan Kompetensi */}
+          <div className="mb-6 flex flex-wrap items-center gap-2 border-b border-border pb-4">
+            <button
+              type="button"
+              onClick={() => handleTabChange("competition")}
+              className={cn(
+                "border px-5 py-2 text-xs sm:text-sm font-semibold transition-colors",
+                activePortfolioTab === "competition"
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : "border-border bg-card/60 text-foreground hover:bg-secondary"
+              )}
+            >
+              {t("sections.competitionsTab")} ({data.competitions.items.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => handleTabChange("training")}
+              className={cn(
+                "border px-5 py-2 text-xs sm:text-sm font-semibold transition-colors",
+                activePortfolioTab === "training"
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : "border-border bg-card/60 text-foreground hover:bg-secondary"
+              )}
+            >
+              {t("sections.trainingsTab")} (
+              {data.trainingPrograms.items.length})
+            </button>
+          </div>
+
+          {/* Secondary Sub-category Filter Pills */}
           <div className="mb-8 flex flex-wrap items-center gap-2">
-            {data.competitions.categories.map((cat) => {
-              const isSelected = selectedCategory === cat.id;
+            {activeGroup.categories.map((cat) => {
+              const isSelected = selectedSubCategory === cat.id;
               return (
                 <button
                   key={cat.id}
                   type="button"
-                  onClick={() => setSelectedCategory(cat.id)}
+                  onClick={() => setSelectedSubCategory(cat.id)}
                   className={cn(
-                    "border px-4 py-1.5 text-xs font-medium transition-colors",
+                    "border px-3.5 py-1.5 text-xs font-medium transition-colors",
                     isSelected
                       ? "border-primary bg-primary text-primary-foreground"
                       : "border-border bg-card/50 text-muted-foreground hover:bg-secondary hover:text-foreground"
@@ -658,214 +811,125 @@ export function XiiSemester1View({
             })}
           </div>
 
-          {filteredCompetitions.length === 0 ? (
+          {filteredPortfolioItems.length === 0 ? (
             <div className="border border-dashed border-border bg-card/30 p-10 text-center text-sm italic text-muted-foreground">
               {t("sections.competitionsEmpty")}
             </div>
           ) : (
-            <EditorialStaggerGroup className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {filteredCompetitions.map((comp) => {
-                const compImg = safeMediaUrl(comp.imageUrl);
-                const compHref = safeHref(comp.linkUrl);
-                const hasCompLink = Boolean(comp.linkUrl) && compHref !== "#";
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {filteredPortfolioItems.map((item) => {
+                const thumbSrc = safeMediaUrl(item.thumbPath);
+                const achievementText = pickLocalized(
+                  item.achievement,
+                  locale
+                ).trim();
+                const dateText = pickLocalized(item.date, locale);
                 return (
-                  <EditorialStaggerItem
-                    key={comp.id}
+                  <article
+                    key={item.id}
                     className="group flex flex-col border border-border bg-card/50 transition-colors hover:bg-card"
                   >
-                    {compImg ? (
-                      <div className="aspect-[16/10] w-full overflow-hidden border-b border-border bg-secondary/40">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <div className="aspect-[4/3] w-full overflow-hidden border-b border-border bg-secondary/40">
+                      {thumbSrc ? (
+                        /* eslint-disable-next-line @next/next/no-img-element */
                         <img
-                          src={compImg}
-                          alt={pickLocalized(comp.title, locale)}
+                          src={thumbSrc}
+                          alt={pickLocalized(item.title, locale)}
                           loading="lazy"
-                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                          className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
                         />
-                      </div>
-                    ) : null}
-                    <div className="flex flex-1 flex-col justify-between p-5 space-y-4">
-                      <div className="space-y-2">
-                        <div className="flex items-center justify-between gap-2 font-mono text-[11px] text-muted-foreground">
-                          <span>{pickLocalized(comp.organizer, locale)}</span>
-                          <span>{comp.year}</span>
-                        </div>
-                        <h3 className="font-display text-base font-semibold leading-snug text-foreground">
-                          {pickLocalized(comp.title, locale)}
-                        </h3>
-                        {comp.achievement ? (
-                          <p className="text-xs font-medium text-foreground/80">
-                            {pickLocalized(comp.achievement, locale)}
-                          </p>
-                        ) : null}
-                      </div>
-                      {hasCompLink ? (
-                        <a
-                          href={compHref}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 border-t border-border pt-3 text-xs font-medium text-foreground hover:underline"
-                        >
-                          <span>{t("sections.viewWork")}</span>
-                          <ArrowUpRight className="h-3.5 w-3.5" />
-                        </a>
                       ) : null}
                     </div>
-                  </EditorialStaggerItem>
+
+                    <div className="flex flex-1 flex-col justify-between p-5 space-y-4">
+                      <div className="space-y-2.5">
+                        <div className="flex items-center justify-between gap-2 font-mono text-[11px] text-muted-foreground">
+                          <span className="truncate">
+                            {pickLocalized(item.organizer, locale)}
+                          </span>
+                          <span className="shrink-0">{dateText}</span>
+                        </div>
+
+                        <h3 className="font-display text-base font-semibold leading-snug text-foreground">
+                          {pickLocalized(item.title, locale)}
+                        </h3>
+
+                        {achievementText ? (
+                          <div className="inline-flex items-center gap-1.5 border border-border bg-secondary/60 px-2.5 py-1 text-xs font-medium text-foreground">
+                            <Award className="h-3.5 w-3.5 shrink-0" />
+                            <span>{achievementText}</span>
+                          </div>
+                        ) : null}
+
+                        <p className="text-xs sm:text-sm leading-relaxed text-muted-foreground line-clamp-3">
+                          {pickLocalized(item.description, locale)}
+                        </p>
+                      </div>
+
+                      <div className="border-t border-border pt-3">
+                        <button
+                          type="button"
+                          onClick={() => setSelectedCertificate(item)}
+                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-foreground hover:underline"
+                        >
+                          <FileText className="h-3.5 w-3.5" />
+                          <span>{t("sections.viewCertificate")}</span>
+                        </button>
+                      </div>
+                    </div>
+                  </article>
                 );
               })}
-            </EditorialStaggerGroup>
+            </div>
           )}
         </EditorialSectionReveal>
 
-        {/* 06. PARTISIPASI & GALERI */}
-        <EditorialSectionReveal id="partisipasi">
+        {/* 06. DOKUMENTASI VISUAL (7 Viewport-Aware Videos) */}
+        <EditorialSectionReveal id="dokumentasi">
           <EditorialSectionHeader
-            number={t("sections.partisipasiNumber")}
-            title={t("sections.partisipasiTitle")}
-            subtitle={t("sections.partisipasiSubtitle")}
+            number={t("sections.dokumentasiNumber")}
+            title={t("sections.dokumentasiTitle")}
+            subtitle={t("sections.dokumentasiSubtitle")}
           />
 
-          <div className="space-y-12">
-            {/* Group A: Academic Participation */}
-            <div className="space-y-4">
-              <h3 className="font-display text-base sm:text-lg font-semibold text-foreground">
-                {t("sections.activitiesHeading")}
-              </h3>
-
-              {data.participationGallery.activities.length === 0 ? (
-                <div className="border border-dashed border-border bg-card/30 p-8 text-sm italic text-muted-foreground">
-                  {t("sections.activitiesEmpty")}
-                </div>
-              ) : (
-                <EditorialStaggerGroup className="grid gap-6 md:grid-cols-2">
-                  {data.participationGallery.activities.map((act) => {
-                    const actMedia = safeMediaUrl(act.mediaUrl);
-                    return (
-                      <EditorialStaggerItem
-                        key={act.id}
-                        className="border border-border bg-card/50 p-6 space-y-3"
-                      >
-                        <span className="inline-block border border-border bg-secondary/60 px-2.5 py-0.5 font-mono text-[11px] text-foreground">
-                          {pickLocalized(act.status, locale)}
-                        </span>
-                        <h4 className="font-display text-base sm:text-lg font-semibold text-foreground">
-                          {pickLocalized(act.title, locale)}
-                        </h4>
-                        <p className="text-sm leading-relaxed text-muted-foreground">
-                          {pickLocalized(act.description, locale)}
-                        </p>
-                        {actMedia ? (
-                          <div className="aspect-[16/10] w-full overflow-hidden border border-border">
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
-                              src={actMedia}
-                              alt={pickLocalized(act.title, locale)}
-                              loading="lazy"
-                              className="h-full w-full object-cover"
-                            />
-                          </div>
-                        ) : null}
-                      </EditorialStaggerItem>
+          <div className="grid gap-8 lg:grid-cols-12 items-start">
+            {featuredVideo ? (
+              <div className="lg:col-span-5">
+                <ViewportVideoCard
+                  video={featuredVideo}
+                  label={pickLocalized(featuredVideo.label, locale)}
+                  reducedMotion={reducedMotion}
+                  onOpen={() => {
+                    const idx = videos.findIndex(
+                      (v) => v.id === featuredVideo.id
                     );
-                  })}
-                </EditorialStaggerGroup>
-              )}
-            </div>
-
-            {/* Group B: Documentation Gallery */}
-            <div className="space-y-4">
-              <h3 className="font-display text-base sm:text-lg font-semibold text-foreground">
-                {t("sections.galleryHeading")}
-              </h3>
-
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                {data.participationGallery.gallery.map((slot) => {
-                  const mediaSrc = safeMediaUrl(slot.src);
-                  const caption = pickLocalized(slot.caption, locale);
-                  const populatedIdx = populatedGalleryItems.findIndex(
-                    (p) => p.id === slot.id
-                  );
-                  const isPopulated = mediaSrc !== "" && populatedIdx !== -1;
-
-                  if (!isPopulated) {
-                    return (
-                      <div
-                        key={slot.id}
-                        className="flex flex-col justify-between border border-dashed border-border bg-card/30 p-5"
-                        style={{
-                          aspectRatio: String(slot.ratio || 1),
-                        }}
-                      >
-                        <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                          <span>{slot.id}</span>
-                          <span>
-                            {slot.kind === "video"
-                              ? t("sections.videoKind")
-                              : t("sections.imageKind")}
-                          </span>
-                        </div>
-                        <div className="flex flex-col items-center justify-center gap-2 text-center">
-                          {slot.kind === "video" ? (
-                            <Film className="h-5 w-5 text-muted-foreground" />
-                          ) : (
-                            <ImageIcon className="h-5 w-5 text-muted-foreground" />
-                          )}
-                          <span className="text-xs text-muted-foreground">
-                            {t("sections.galleryPlaceholder")}
-                          </span>
-                        </div>
-                        <div className="h-3" />
-                      </div>
-                    );
-                  }
-
-                  return (
-                    <button
-                      key={slot.id}
-                      type="button"
-                      onClick={() => setLightboxIndex(populatedIdx)}
-                      aria-label={caption || t("sections.openLightbox")}
-                      className="group relative overflow-hidden border border-border bg-card text-left transition-colors hover:border-foreground/40 focus:outline-none focus:ring-2 focus:ring-ring"
-                      style={{
-                        aspectRatio: String(slot.ratio || 1),
-                      }}
-                    >
-                      {slot.kind === "video" ? (
-                        <>
-                          <video
-                            src={mediaSrc}
-                            muted
-                            loop
-                            playsInline
-                            preload="metadata"
-                            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                          />
-                          <span className="absolute inset-0 flex items-center justify-center bg-black/25">
-                            <span className="flex h-10 w-10 items-center justify-center border border-white/40 bg-black/60 text-white">
-                              <Play className="h-4 w-4 fill-current" />
-                            </span>
-                          </span>
-                        </>
-                      ) : (
-                        /* eslint-disable-next-line @next/next/no-img-element */
-                        <img
-                          src={mediaSrc}
-                          alt={caption || slot.id}
-                          loading="lazy"
-                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                        />
-                      )}
-                      <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-black/75 via-black/30 to-transparent px-3 py-2.5 text-white">
-                        <span className="truncate text-xs font-medium">
-                          {caption || slot.id}
-                        </span>
-                        <Expand className="h-3.5 w-3.5 shrink-0 opacity-80" />
-                      </div>
-                    </button>
-                  );
-                })}
+                    if (idx !== -1) setLightboxIndex(idx);
+                  }}
+                />
               </div>
+            ) : null}
+
+            <div className="lg:col-span-7 grid gap-4 sm:grid-cols-2">
+              {secondaryVideos.map((video) => {
+                const idx = videos.findIndex((v) => v.id === video.id);
+                return (
+                  <div
+                    key={video.id}
+                    className={cn(
+                      video.aspectRatio === "16/9" ? "sm:col-span-2" : ""
+                    )}
+                  >
+                    <ViewportVideoCard
+                      video={video}
+                      label={pickLocalized(video.label, locale)}
+                      reducedMotion={reducedMotion}
+                      onOpen={() => {
+                        if (idx !== -1) setLightboxIndex(idx);
+                      }}
+                    />
+                  </div>
+                );
+              })}
             </div>
           </div>
         </EditorialSectionReveal>
@@ -909,15 +973,97 @@ export function XiiSemester1View({
         </EditorialSectionReveal>
       </main>
 
-      {/* Lightbox Modal for Populated Gallery Slots */}
-      {activeLightboxSlot && lightboxIndex !== null ? (
+      {/* Lazy-Loaded Certificate Preview Dialog */}
+      <Dialog
+        open={selectedCertificate !== null}
+        onOpenChange={(open) => {
+          if (!open) setSelectedCertificate(null);
+        }}
+      >
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+          {selectedCertificate ? (
+            <>
+              <DialogHeader>
+                <DialogTitle className="font-display text-lg sm:text-xl">
+                  {pickLocalized(selectedCertificate.title, locale)}
+                </DialogTitle>
+                <DialogDescription>
+                  {pickLocalized(selectedCertificate.organizer, locale)} ·{" "}
+                  {pickLocalized(selectedCertificate.date, locale)}
+                </DialogDescription>
+              </DialogHeader>
+
+              <div className="mt-2 space-y-4">
+                {safeMediaUrl(selectedCertificate.previewPath) ? (
+                  <div className="overflow-hidden border border-border bg-secondary/30">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={safeMediaUrl(selectedCertificate.previewPath)}
+                      alt={pickLocalized(selectedCertificate.title, locale)}
+                      loading="lazy"
+                      className="w-full h-auto max-h-[60vh] object-contain mx-auto"
+                    />
+                  </div>
+                ) : null}
+
+                <div className="grid gap-3 border-t border-border pt-4 text-sm sm:grid-cols-2">
+                  <div>
+                    <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                      {t("sections.organizerLabel")}
+                    </span>
+                    <p className="mt-0.5 font-medium text-foreground">
+                      {pickLocalized(selectedCertificate.organizer, locale)}
+                    </p>
+                  </div>
+                  <div>
+                    <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                      {t("sections.dateLabel")}
+                    </span>
+                    <p className="mt-0.5 font-medium text-foreground">
+                      {pickLocalized(selectedCertificate.date, locale)}
+                    </p>
+                  </div>
+                  {pickLocalized(selectedCertificate.achievement, locale) ? (
+                    <div className="sm:col-span-2">
+                      <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                        {t("sections.achievementLabel")}
+                      </span>
+                      <p className="mt-0.5 font-medium text-foreground">
+                        {pickLocalized(selectedCertificate.achievement, locale)}
+                      </p>
+                    </div>
+                  ) : null}
+                </div>
+
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                  {pickLocalized(selectedCertificate.description, locale)}
+                </p>
+
+                {safeHref(selectedCertificate.originalPath) !== "#" ? (
+                  <div className="flex justify-end border-t border-border pt-4">
+                    <a
+                      href={safeHref(selectedCertificate.originalPath)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 border border-primary bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+                    >
+                      <span>{t("sections.openOriginalDocument")}</span>
+                      <ArrowUpRight className="h-3.5 w-3.5" />
+                    </a>
+                  </div>
+                ) : null}
+              </div>
+            </>
+          ) : null}
+        </DialogContent>
+      </Dialog>
+
+      {/* Editorial Video Lightbox Viewer */}
+      {activeLightboxVideo && lightboxIndex !== null ? (
         <div
           role="dialog"
           aria-modal="true"
-          aria-label={
-            pickLocalized(activeLightboxSlot.caption, locale) ||
-            activeLightboxSlot.id
-          }
+          aria-label={pickLocalized(activeLightboxVideo.label, locale)}
           className="fixed inset-0 z-50 flex items-center justify-center bg-background/90 p-4 backdrop-blur-lg"
           onClick={closeLightbox}
         >
@@ -928,11 +1074,10 @@ export function XiiSemester1View({
             <div className="flex items-center justify-between border-b border-border px-4 py-3">
               <div className="flex items-center gap-3">
                 <span className="font-display text-sm font-semibold text-foreground">
-                  {pickLocalized(activeLightboxSlot.caption, locale) ||
-                    activeLightboxSlot.id}
+                  {pickLocalized(activeLightboxVideo.label, locale)}
                 </span>
                 <span className="bg-secondary px-2 py-0.5 font-mono text-xs text-muted-foreground">
-                  {lightboxIndex + 1} / {populatedGalleryItems.length}
+                  {lightboxIndex + 1} / {videos.length}
                 </span>
               </div>
               <button
@@ -946,28 +1091,17 @@ export function XiiSemester1View({
             </div>
 
             <div className="relative flex flex-1 items-center justify-center bg-black/90 p-3 sm:p-5">
-              {activeLightboxSlot.kind === "video" ? (
-                <video
-                  key={activeLightboxSlot.src}
-                  src={safeMediaUrl(activeLightboxSlot.src)}
-                  controls
-                  autoPlay
-                  playsInline
-                  className="max-h-[72vh] w-auto max-w-full"
-                />
-              ) : (
-                /* eslint-disable-next-line @next/next/no-img-element */
-                <img
-                  src={safeMediaUrl(activeLightboxSlot.src)}
-                  alt={
-                    pickLocalized(activeLightboxSlot.caption, locale) ||
-                    activeLightboxSlot.id
-                  }
-                  className="max-h-[72vh] w-auto max-w-full object-contain"
-                />
-              )}
+              <video
+                key={activeLightboxVideo.src}
+                src={safeMediaUrl(activeLightboxVideo.src)}
+                poster={safeMediaUrl(activeLightboxVideo.poster)}
+                controls
+                autoPlay
+                playsInline
+                className="max-h-[72vh] w-auto max-w-full"
+              />
 
-              {populatedGalleryItems.length > 1 ? (
+              {videos.length > 1 ? (
                 <>
                   <button
                     type="button"

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Space_Grotesk, Unbounded } from "next/font/google";
+import { Instrument_Serif, Space_Grotesk, Unbounded } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
 import { Providers } from "@/components/providers";
@@ -20,6 +20,14 @@ const spaceGroteskSans = Space_Grotesk({
 const unbounded = Unbounded({
   subsets: ["latin"],
   variable: "--font-display",
+  display: "swap",
+});
+
+const instrumentSerif = Instrument_Serif({
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
+  variable: "--font-editorial",
   display: "swap",
 });
 
@@ -100,6 +108,7 @@ export default async function RootLayout({
       className={[
         spaceGroteskSans.variable,
         unbounded.variable,
+        instrumentSerif.variable,
         "font-sans",
       ].join(" ")}
       suppressHydrationWarning

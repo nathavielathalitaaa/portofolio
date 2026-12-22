@@ -100,10 +100,10 @@ export function EditorialSectionReveal({
   return (
     <motion.section
       id={id}
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-90px" }}
-      transition={{ duration: 0.65, ease: EDITORIAL_EASE }}
+      initial={{ opacity: 0, y: 40, scale: 0.985 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: false, amount: 0.12, margin: "-30px" }}
+      transition={{ duration: 0.6, ease: EDITORIAL_EASE }}
       className={cn("scroll-mt-24", className)}
     >
       {children}
@@ -128,9 +128,9 @@ export function EditorialTextReveal({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 14 }}
+      initial={{ opacity: 0, y: 26 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-40px" }}
+      viewport={{ once: false, amount: 0.25, margin: "-20px" }}
       transition={{ duration: 0.55, delay, ease: EDITORIAL_EASE }}
       className={className}
     >
@@ -156,13 +156,13 @@ export function EditorialStaggerGroup({
     <motion.div
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: true, margin: "-60px" }}
+      viewport={{ once: false, amount: 0.12, margin: "-20px" }}
       variants={{
         hidden: {},
         visible: {
           transition: {
-            delayChildren: 0.08,
-            staggerChildren: 0.06,
+            delayChildren: 0.06,
+            staggerChildren: 0.08,
           },
         },
       }}
@@ -189,11 +189,12 @@ export function EditorialStaggerItem({
   return (
     <motion.div
       variants={{
-        hidden: { opacity: 0, y: 16 },
+        hidden: { opacity: 0, y: 28, scale: 0.98 },
         visible: {
           opacity: 1,
           y: 0,
-          transition: { duration: 0.5, ease: EDITORIAL_EASE },
+          scale: 1,
+          transition: { duration: 0.52, ease: EDITORIAL_EASE },
         },
       }}
       className={className}
@@ -229,15 +230,15 @@ export function EditorialMediaFrame({
     const ctx = gsap.context(() => {
       gsap.fromTo(
         innerRef.current,
-        { yPercent: -3 },
+        { yPercent: -6 },
         {
-          yPercent: 3,
+          yPercent: 6,
           ease: "none",
           scrollTrigger: {
             trigger: containerRef.current,
             start: "top bottom",
             end: "bottom top",
-            scrub: true,
+            scrub: 0.5,
           },
         }
       );
@@ -259,9 +260,9 @@ export function EditorialMediaFrame({
   return (
     <motion.div
       ref={containerRef}
-      initial={{ opacity: 0, clipPath: "inset(6% 0% 0% 0%)" }}
-      whileInView={{ opacity: 1, clipPath: "inset(0% 0% 0% 0%)" }}
-      viewport={{ once: true, margin: "-60px" }}
+      initial={{ opacity: 0, clipPath: "inset(8% 0% 0% 0%)", scale: 1.04 }}
+      whileInView={{ opacity: 1, clipPath: "inset(0% 0% 0% 0%)", scale: 1 }}
+      viewport={{ once: false, amount: 0.18 }}
       transition={{ duration: 0.7, ease: EDITORIAL_EASE }}
       className={cn("overflow-hidden", className)}
     >

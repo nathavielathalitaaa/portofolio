@@ -50,29 +50,6 @@ const SECTION_IDS = [
   "pesan",
 ];
 
-const CONTACT_SHEET_FRAMES = [
-  {
-    src: "/assets/semester-xii-1/identity/portrait.webp",
-    tag: "01",
-    alt: "Identity Portrait",
-  },
-  {
-    src: "/assets/semester-xii-1/videos/posters/poster-1.webp",
-    tag: "02",
-    alt: "Hydroponic Documentation",
-  },
-  {
-    src: "/assets/semester-xii-1/certificates/thumbs/brand-ui-2026.webp",
-    tag: "03",
-    alt: "BRAND UI 2026",
-  },
-  {
-    src: "/assets/semester-xii-1/certificates/thumbs/samsung-sic-batch8.webp",
-    tag: "04",
-    alt: "Samsung Innovation Campus",
-  },
-];
-
 function EditorialSectionHeader({
   number,
   title,
@@ -207,7 +184,6 @@ export function XiiSemester1View({
   const { reducedMotion } = usePerfProfile();
 
   const activeSection = useActiveSection(SECTION_IDS);
-  const [plateMode, setPlateMode] = useState<"plate" | "contact">("plate");
   const [selectedCertificate, setSelectedCertificate] =
     useState<VerifiedCertificateItem | null>(null);
   const [selectedVideoIndex, setSelectedVideoIndex] = useState<number | null>(
@@ -394,87 +370,33 @@ export function XiiSemester1View({
               </EditorialTextReveal>
             </div>
 
-            {/* Curated Photo Plate + Interactive Contact Sheet */}
+            {/* Curated Photo Plate */}
             <div className="lg:col-span-5 space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-                  {t("cover.plateTag")}
-                </span>
-                <div className="inline-flex border border-border bg-card/70 p-0.5 print:hidden">
-                  <button
-                    type="button"
-                    onClick={() => setPlateMode("plate")}
-                    className={cn(
-                      "px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider transition-colors",
-                      plateMode === "plate"
-                        ? "bg-blue-600 text-white dark:bg-blue-500"
-                        : "text-muted-foreground hover:text-foreground"
-                    )}
-                  >
-                    {t("cover.modePlate")}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setPlateMode("contact")}
-                    className={cn(
-                      "px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider transition-colors",
-                      plateMode === "contact"
-                        ? "bg-blue-600 text-white dark:bg-blue-500"
-                        : "text-muted-foreground hover:text-foreground"
-                    )}
-                  >
-                    {t("cover.modeContactSheet")}
-                  </button>
-                </div>
-              </div>
-
-              {plateMode === "plate" ? (
-                <EditorialMediaFrame
-                  enableParallax={Boolean(coverPhotoSrc)}
-                  className="aspect-[3/4] w-full border border-border bg-card"
-                >
-                  {coverPhotoSrc ? (
-                    /* eslint-disable-next-line @next/next/no-img-element */
-                    <img
-                      src={coverPhotoSrc}
-                      alt={data.cover.name}
-                      className="h-full w-full object-cover object-[55%_28%] contrast-[1.04] saturate-[0.92] brightness-[0.97] transition-transform duration-700 hover:scale-[1.02]"
-                    />
-                  ) : (
-                    <div className="flex h-full w-full flex-col items-center justify-center gap-3 p-8 text-center">
-                      <div className="flex h-12 w-12 items-center justify-center border border-border bg-secondary/40 text-muted-foreground">
-                        <ImageIcon className="h-5 w-5" />
-                      </div>
-                      <p className="font-display text-xs uppercase tracking-widest text-foreground">
-                        {t("photoPlaceholderTitle")}
-                      </p>
-                      <p className="max-w-[220px] text-xs leading-relaxed text-muted-foreground">
-                        {t("photoPlaceholderHint")}
-                      </p>
+              <EditorialMediaFrame
+                enableParallax={Boolean(coverPhotoSrc)}
+                className="aspect-[3/4] w-full border border-border bg-card"
+              >
+                {coverPhotoSrc ? (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img
+                    src={coverPhotoSrc}
+                    alt={data.cover.name}
+                    className="h-full w-full object-cover object-[55%_28%] contrast-[1.04] saturate-[0.92] brightness-[0.97] transition-transform duration-700 hover:scale-[1.02]"
+                  />
+                ) : (
+                  <div className="flex h-full w-full flex-col items-center justify-center gap-3 p-8 text-center">
+                    <div className="flex h-12 w-12 items-center justify-center border border-border bg-secondary/40 text-muted-foreground">
+                      <ImageIcon className="h-5 w-5" />
                     </div>
-                  )}
-                </EditorialMediaFrame>
-              ) : (
-                <div className="grid grid-cols-2 gap-2 border border-border bg-card p-2 aspect-[3/4]">
-                  {CONTACT_SHEET_FRAMES.map((frame) => (
-                    <div
-                      key={frame.tag}
-                      className="group relative overflow-hidden border border-border bg-secondary/30"
-                    >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={safeMediaUrl(frame.src)}
-                        alt={frame.alt}
-                        loading="lazy"
-                        className="h-full w-full object-cover contrast-[1.04] saturate-[0.92] brightness-[0.97] transition-transform duration-500 group-hover:scale-[1.05]"
-                      />
-                      <span className="pointer-events-none absolute left-2 top-2 bg-black/65 px-1.5 py-0.5 font-mono text-[10px] text-white">
-                        {frame.tag}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              )}
+                    <p className="font-display text-xs uppercase tracking-widest text-foreground">
+                      {t("photoPlaceholderTitle")}
+                    </p>
+                    <p className="max-w-[220px] text-xs leading-relaxed text-muted-foreground">
+                      {t("photoPlaceholderHint")}
+                    </p>
+                  </div>
+                )}
+              </EditorialMediaFrame>
 
               <p className="font-editorial italic text-sm text-muted-foreground">
                 {t("cover.plateCaption")}

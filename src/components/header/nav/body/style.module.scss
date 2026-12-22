@@ -3,7 +3,8 @@
   flex-wrap: wrap;
   margin-top: 30px;
 
-  a {
+  a,
+  button {
     color: hsl(var(--foreground));
     text-decoration: none;
     text-transform: uppercase;

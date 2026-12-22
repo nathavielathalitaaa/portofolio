@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -31,6 +31,20 @@ const Header = ({ loader, githubStars }: HeaderProps) => {
 
   const { config } = usePortfolio();
   const t = useTranslations("Nav");
+
+  useEffect(() => {
+    if (isActive) {
+      document.documentElement.dataset.menuOpen = "true";
+      document.body.style.overflow = "hidden";
+    } else {
+      delete document.documentElement.dataset.menuOpen;
+      document.body.style.overflow = "";
+    }
+    return () => {
+      delete document.documentElement.dataset.menuOpen;
+      document.body.style.overflow = "";
+    };
+  }, [isActive]);
 
   return (
     <motion.header

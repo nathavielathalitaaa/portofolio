@@ -42,6 +42,12 @@ function SmoothScroll({ children, isInsideModal = false }: LenisProps) {
         smoothWheel: !reducedMotion,
         prevent: (node) => {
           if (isInsideModal) return true;
+          if (
+            typeof document !== "undefined" &&
+            document.documentElement.dataset.menuOpen === "true"
+          ) {
+            return true;
+          }
           const modalOpen = node.classList.contains("modall");
           return modalOpen;
         },

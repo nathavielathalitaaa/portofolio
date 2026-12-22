@@ -84,7 +84,13 @@ const Nav: React.FC<NavProps> = ({ setIsActive }) => {
       onClick={() => setIsActive(false)}
       className={cn(styles.nav, "relative")}
     >
-      <div className={cn(styles.wrapper, "flex justify-end sm:justify-start")}>
+      <div
+        data-lenis-prevent
+        className={cn(
+          styles.wrapper,
+          "flex justify-end sm:justify-start max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain pr-1"
+        )}
+      >
         <div className={styles.container}>
           <Body
             links={links}

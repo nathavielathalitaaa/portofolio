@@ -96,6 +96,10 @@ describe("xii-semester-1 verified data, metadata, & i18n", () => {
     expect(enMessages.XiiSemester1.colophon.exportZine).toBe(
       "Export Issue PDF"
     );
+    expect(idMessages.XiiSemester1.sections.statusDraft).toBe("DRAFT");
+    expect(enMessages.XiiSemester1.sections.statusFilled).toBe("FILLED");
+    expect(idMessages.XiiSemester1.sections.refAnchorA).toBe("REF. A");
+    expect(enMessages.XiiSemester1.sections.refAnchorB).toBe("REF. B");
 
     const idKeys = collectLeafKeys(
       idMessages.XiiSemester1 as Record<string, unknown>

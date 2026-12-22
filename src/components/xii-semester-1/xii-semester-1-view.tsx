@@ -1,14 +1,24 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowLeft, ArrowUpRight, Image as ImageIcon } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
+  Expand,
+  Image as ImageIcon,
+  Play,
+} from "lucide-react";
 import {
   XII_SEMESTER_1_DATA,
   type VerifiedCertificateItem,
+  type VisualDocumentationVideo,
   type XiiSemester1Data,
 } from "@/data/xii-semester-1";
+import { usePerfProfile } from "@/hooks/use-perf-profile";
 import { normalizeLocale, pickLocalized } from "@/lib/i18n-utils";
 import { safeHref, safeMediaUrl } from "@/lib/sanitize";
 import { cn } from "@/lib/utils";
@@ -69,56 +79,95 @@ function EditorialSectionHeader({
   );
 }
 
-function BotanicalLineArt() {
+function EditorialVideoCard({
+  video,
+  label,
+  reducedMotion,
+  onOpen,
+  className,
+}: {
+  video: VisualDocumentationVideo;
+  label: string;
+  reducedMotion: boolean;
+  onOpen: () => void;
+  className?: string;
+}) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const containerRef = useRef<HTMLButtonElement>(null);
+  const [isVisible, setIsVisible] = useState(false);
+
+  const videoSrc = safeMediaUrl(video.src);
+  const posterSrc = safeMediaUrl(video.poster);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry) {
+          setIsVisible(entry.isIntersecting);
+        }
+      },
+      { rootMargin: "120px", threshold: 0.35 }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const vid = videoRef.current;
+    if (!vid) return;
+
+    if (isVisible && !reducedMotion) {
+      const playPromise = vid.play();
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch(() => {
+          // Autoplay may be blocked; poster remains visible.
+        });
+      }
+    } else {
+      vid.pause();
+    }
+  }, [isVisible, reducedMotion]);
+
   return (
-    <svg
-      viewBox="0 0 240 240"
-      fill="none"
-      aria-hidden="true"
-      className="h-44 w-44 sm:h-52 sm:w-52 text-foreground/70"
+    <button
+      ref={containerRef}
+      type="button"
+      onClick={onOpen}
+      aria-label={label}
+      className={cn(
+        "group relative w-full overflow-hidden border border-border bg-card text-left transition-colors hover:border-foreground/40 focus:outline-none focus:ring-2 focus:ring-ring",
+        video.aspectRatio === "9/16" ? "aspect-[9/16]" : "aspect-video",
+        className
+      )}
     >
-      {/* Repurposed gallon vessel silhouette */}
-      <path
-        d="M84 52h72v16l18 20v104a12 12 0 0 1-12 12H78a12 12 0 0 1-12-12V88l18-20V52Z"
-        stroke="currentColor"
-        strokeWidth="1.5"
+      <video
+        ref={videoRef}
+        src={videoSrc}
+        poster={posterSrc}
+        preload="none"
+        muted
+        loop
+        playsInline
+        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
       />
-      <path d="M92 38h56v14H92V38Z" stroke="currentColor" strokeWidth="1.5" />
-      {/* Hydroponic water level */}
-      <path
-        d="M68 148c18-6 34 6 52 0s34-6 52 0"
-        stroke="currentColor"
-        strokeWidth="1.25"
-        strokeDasharray="4 4"
-      />
-      {/* Roots */}
-      <path
-        d="M120 132c-4 14-12 24-16 38M120 132c0 16 2 28 0 42M120 132c6 14 14 24 18 36"
-        stroke="currentColor"
-        strokeWidth="1.15"
-        strokeLinecap="round"
-      />
-      {/* Central stem & leaves */}
-      <path
-        d="M120 132V74"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-      />
-      <path
-        d="M120 108c-18-4-30-16-32-30 16 0 28 10 32 30Z"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M120 96c18-4 30-16 32-30-16 0-28 10-32 30Z"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinejoin="round"
-      />
-      <circle cx="120" cy="64" r="6" stroke="currentColor" strokeWidth="1.5" />
-    </svg>
+      <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between bg-gradient-to-b from-black/60 to-transparent px-3 py-2.5 text-white">
+        <span className="font-mono text-[10px] uppercase tracking-wider">
+          {Math.round(video.durationSeconds)}s
+        </span>
+        <span className="flex h-7 w-7 items-center justify-center border border-white/30 bg-black/50">
+          <Play className="h-3.5 w-3.5 fill-current pl-0.5" />
+        </span>
+      </div>
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 bg-gradient-to-t from-black/80 via-black/35 to-transparent px-3.5 py-3 text-white">
+        <span className="truncate text-xs font-medium">{label}</span>
+        <Expand className="h-3.5 w-3.5 shrink-0 opacity-80" />
+      </div>
+    </button>
   );
 }
 
@@ -130,10 +179,22 @@ export function XiiSemester1View({
   const rawLocale = useLocale();
   const locale = normalizeLocale(rawLocale);
   const t = useTranslations("XiiSemester1");
+  const { reducedMotion } = usePerfProfile();
 
   const activeSection = useActiveSection(SECTION_IDS);
   const [selectedCertificate, setSelectedCertificate] =
     useState<VerifiedCertificateItem | null>(null);
+  const [selectedVideoIndex, setSelectedVideoIndex] = useState<number | null>(
+    null
+  );
+
+  const videos = data.visualDocumentation.videos;
+  const featuredVideo = videos.find((v) => v.featured) ?? videos[0] ?? null;
+  const secondaryVideos = videos.filter((v) => v.id !== featuredVideo?.id);
+  const activeVideo =
+    selectedVideoIndex !== null && videos[selectedVideoIndex]
+      ? videos[selectedVideoIndex]
+      : null;
 
   const navItems = useMemo(
     () => [
@@ -366,7 +427,7 @@ export function XiiSemester1View({
           </EditorialStaggerGroup>
         </EditorialSectionReveal>
 
-        {/* 03. CAPAIAN KARAKTER (Typographic + Botanical Line-Art) */}
+        {/* 03. CAPAIAN KARAKTER (Typographic + 7-Video Editorial Gallery) */}
         <EditorialSectionReveal id="karakter">
           <EditorialSectionHeader
             number={t("sections.karakterNumber")}
@@ -374,8 +435,8 @@ export function XiiSemester1View({
             subtitle={t("sections.karakterSubtitle")}
           />
 
-          <div className="grid gap-10 lg:grid-cols-12 items-start">
-            <EditorialStaggerGroup className="lg:col-span-8 space-y-8">
+          <div className="space-y-12">
+            <EditorialStaggerGroup className="space-y-8">
               <EditorialStaggerItem>
                 <h3 className="font-display text-2xl sm:text-3xl font-bold leading-snug tracking-tight text-foreground">
                   {pickLocalized(data.characterAchievement.title, locale)}
@@ -448,8 +509,46 @@ export function XiiSemester1View({
               </EditorialStaggerItem>
             </EditorialStaggerGroup>
 
-            <div className="lg:col-span-4 flex items-center justify-center border border-border bg-card/30 p-8 sm:p-10">
-              <BotanicalLineArt />
+            {/* 7-Video Viewport-Aware Editorial Gallery */}
+            <div className="grid gap-6 lg:grid-cols-12 items-start border-t border-border pt-10">
+              {featuredVideo ? (
+                <div className="lg:col-span-5">
+                  <EditorialVideoCard
+                    video={featuredVideo}
+                    label={pickLocalized(featuredVideo.label, locale)}
+                    reducedMotion={reducedMotion}
+                    onOpen={() => {
+                      const idx = videos.findIndex(
+                        (v) => v.id === featuredVideo.id
+                      );
+                      if (idx !== -1) setSelectedVideoIndex(idx);
+                    }}
+                  />
+                </div>
+              ) : null}
+
+              <div className="lg:col-span-7 grid gap-4 sm:grid-cols-2">
+                {secondaryVideos.map((video) => {
+                  const idx = videos.findIndex((v) => v.id === video.id);
+                  return (
+                    <div
+                      key={video.id}
+                      className={cn(
+                        video.aspectRatio === "16/9" ? "sm:col-span-2" : ""
+                      )}
+                    >
+                      <EditorialVideoCard
+                        video={video}
+                        label={pickLocalized(video.label, locale)}
+                        reducedMotion={reducedMotion}
+                        onOpen={() => {
+                          if (idx !== -1) setSelectedVideoIndex(idx);
+                        }}
+                      />
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           </div>
         </EditorialSectionReveal>
@@ -660,6 +759,71 @@ export function XiiSemester1View({
           </EditorialStaggerGroup>
         </EditorialSectionReveal>
       </main>
+
+      {/* Character Achievement Video Lightbox Dialog */}
+      <Dialog
+        open={activeVideo !== null}
+        onOpenChange={(open) => {
+          if (!open) setSelectedVideoIndex(null);
+        }}
+      >
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+          {activeVideo && selectedVideoIndex !== null ? (
+            <>
+              <DialogHeader>
+                <DialogTitle className="font-display text-base sm:text-lg">
+                  {pickLocalized(activeVideo.label, locale)}
+                </DialogTitle>
+                <DialogDescription className="font-mono text-xs">
+                  {selectedVideoIndex + 1} / {videos.length} ·{" "}
+                  {Math.round(activeVideo.durationSeconds)}s
+                </DialogDescription>
+              </DialogHeader>
+
+              <div className="relative flex items-center justify-center bg-black p-2">
+                <video
+                  key={activeVideo.src}
+                  src={safeMediaUrl(activeVideo.src)}
+                  poster={safeMediaUrl(activeVideo.poster)}
+                  controls
+                  autoPlay
+                  playsInline
+                  className="max-h-[68vh] w-auto max-w-full"
+                />
+              </div>
+
+              {videos.length > 1 ? (
+                <div className="flex items-center justify-between border-t border-border pt-3">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSelectedVideoIndex(
+                        (selectedVideoIndex - 1 + videos.length) % videos.length
+                      )
+                    }
+                    className="inline-flex items-center gap-1.5 border border-border bg-card px-3.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-secondary"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                    <span>Prev</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSelectedVideoIndex(
+                        (selectedVideoIndex + 1) % videos.length
+                      )
+                    }
+                    className="inline-flex items-center gap-1.5 border border-border bg-card px-3.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-secondary"
+                  >
+                    <span>Next</span>
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                </div>
+              ) : null}
+            </>
+          ) : null}
+        </DialogContent>
+      </Dialog>
 
       {/* 7-Item Certificate Detail Dialog */}
       <Dialog

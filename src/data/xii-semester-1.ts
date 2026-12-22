@@ -113,14 +113,6 @@ export const XII_SEMESTER_1_DATA: XiiSemester1Data = {
   },
   generalReflection: [
     {
-      key: "before-smk",
-      label: {
-        id: "Pemahaman Diri Sebelum SMK",
-        en: "Self-Understanding Before Vocational School",
-      },
-      content: { id: "", en: "" },
-    },
-    {
       key: "initial-target-xii",
       label: {
         id: "Target & Harapan Awal Kelas XII",
@@ -132,7 +124,7 @@ export const XII_SEMESTER_1_DATA: XiiSemester1Data = {
       key: "biggest-achievement",
       label: {
         id: "Pencapaian Terbesar Satu Semester",
-        en: "Biggest Achievement in One Semester",
+        en: "Greatest Achievement This Semester",
       },
       content: { id: "", en: "" },
     },
@@ -140,7 +132,7 @@ export const XII_SEMESTER_1_DATA: XiiSemester1Data = {
       key: "next-focus",
       label: {
         id: "Fokus Perbaikan Berikutnya",
-        en: "Next Improvement Focus",
+        en: "Next Focus for Improvement",
       },
       content: { id: "", en: "" },
     },

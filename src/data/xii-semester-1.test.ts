@@ -26,6 +26,7 @@ describe("xii-semester-1 verified data, metadata, & i18n", () => {
     expect(XII_SEMESTER_1_DATA.cover.photoUrl).toBe(
       "/assets/semester-xii-1/identity/portrait.webp"
     );
+    expect(XII_SEMESTER_1_DATA.generalReflection).toHaveLength(3);
   });
 
   it("includes all 14 verified certificates (6 competitions + 8 training) matching inventory", () => {
